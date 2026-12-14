@@ -1,0 +1,20 @@
+[
+  {
+    "timestamp_sec": 0.0,
+    "action": "verify_composition",
+    "state": "composition_ready",
+    "meta": {}
+  },
+  {
+    "timestamp_sec": 0.5,
+    "action": "record_clip",
+    "state": "recording",
+    "meta": {}
+  },
+  {
+    "timestamp_sec": 12.5,
+    "action": "edit_clip",
+    "state": "completed",
+    "meta": {}
+  }
+]

@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0.0",
+  "task_id_pattern": "YYYYMMDD_ROUTE_RUNXXX (e.g. 20261220_B_RUN001)",
+  "directory_layout": {
+    "required_files": [
+      "run_meta.json",
+      "tracking_frames.csv (or tracking_frames.json)",
+      "agent_events.json",
+      "edit_manifest.json",
+      "raw_clips/<clip_file>.mp4",
+      "final_output.mp4"
+    ],
+    "isolation_rule": "Every test round MUST start from a brand-new directory with a unique task_id; reusing prior clips or directories invalidates the round."
+  },
+  "tracking_frame_schema": {
+    "fields": [
+      {
+        "name": "timestamp_sec",
+        "type": "float",
+        "desc": "Monotonic timestamp in seconds aligned with capture stream"
+      },
+      {
+        "name": "frame_idx",
+        "type": "int",
+        "desc": "Zero-based frame index"
+      },
+      {
+        "name": "frame_width",
+        "type": "int",
+        "desc": "Video frame width in pixels"
+      },
+      {
+        "name": "frame_height",
+        "type": "int",
+        "desc": "Video frame height in pixels"
+      },
+      {
+        "name": "visible",
+        "type": "bool",
+        "desc": "Whether target box is visible in current frame"
+      },
+      {
+        "name": "bbox_x",
+        "type": "float",
+        "desc": "Top-left X in pixels"
+      },
+      {
+        "name": "bbox_y",
+        "type": "float",
+        "desc": "Top-left Y in pixels"
+      },
+      {
+        "name": "bbox_w",
+        "type": "float",
+        "desc": "Bounding box width in pixels"
+      },
+      {
+        "name": "bbox_h",
+        "type": "float",
+        "desc": "Bounding box height in pixels"
+      },
+      {
+        "name": "center_x",
+        "type": "float",
+        "desc": "Target center X in pixels"
+      },
+      {
+        "name": "center_y",
+        "type": "float",
+        "desc": "Target center Y in pixels"
+      },
+      {
+        "name": "confidence",
+        "type": "float",
+        "desc": "Detector/tracker confidence [0, 1]"
+      },
+      {
+        "name": "track_id",
+        "type": "string",
+        "desc": "Persistent target identity ID (detects ID switch after occlusion)"
+      },
+      {
+        "name": "view_label",
+        "type": "enum(front_logo|right_texture|transition|occluded)",
+        "desc": "Current object viewpoint phase"
+      },
+      {
+        "name": "sharpness",
+        "type": "float",
+        "desc": "ROI Laplacian variance sharpness score (optional if computed from video)"
+      },
+      {
+        "name": "readable",
+        "type": "bool",
+        "desc": "Whether logo/texture passes readability check in this frame"
+      }
+    ]
+  },
+  "agent_event_schema": {
+    "routes": [
+      "desktop_B",
+      "mobile_A",
+      "lowcost_C"
+    ],
+    "valid_actions": [
+      "move_to_viewpoint",
+      "verify_composition",
+      "record_clip",
+      "stop_record",
+      "fetch_clip",
+      "edit_clip",
+      "abort_run"
+    ],
+    "valid_states": [
+      "requested",
+      "accepted",
+      "arrived",
+      "composition_ready",
+      "recording",
+      "stopped",
+      "completed",
+      "rejected",
+      "timeout",
+      "pending_confirm",
+      "permission_denied",
+      "disconnected",
+      "target_lost",
+      "failed"
+    ]
+  },
+  "edit_manifest_schema": {
+    "required_top_keys": [
+      "task_id",
+      "output_path",
+      "clips"
+    ],
+    "required_clip_keys": [
+      "clip_id",
+      "source_task_id",
+      "source_file",
+      "view_role",
+      "start_sec",
+      "end_sec",
+      "reason"
+    ],
+    "required_view_order": [
+      "front_logo",
+      "right_texture"
+    ]
+  }
+}

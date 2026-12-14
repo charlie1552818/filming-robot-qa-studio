@@ -1,0 +1,221 @@
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  ClipboardCheck,
+  Database,
+  FileCode2,
+  GitCompare,
+  ShieldAlert,
+  ShieldCheck,
+} from 'lucide-react';
+import { FOUR_WEEK_MILESTONES } from '../data/studioData';
+import type { StudioDataset, WorkspaceView } from '../types';
+
+interface Props {
+  dataset: StudioDataset | null;
+  backendLive: boolean;
+  dataSource: 'live-api' | 'static-demo';
+  backendUrl: string;
+  onChangeBackendUrl: (url: string) => void;
+  onRefresh: () => void;
+  onNavigate: (view: WorkspaceView) => void;
+}
+
+export function OverviewView({
+  dataset,
+  backendLive,
+  dataSource,
+  backendUrl,
+  onChangeBackendUrl,
+  onRefresh,
+  onNavigate,
+}: Props) {
+  const blind = dataset?.blind_suite;
+  const comp = dataset?.comparison;
+
+  return (
+    <div className="stack">
+      <div className="page-header">
+        <div className="page-header__main">
+          <span className="page-header__eyebrow">EMBODIED FILMING ROBOT · INDEPENDENT QA &amp; BENCHMARK STUDIO</span>
+          <h1>具身智能拍片机器人 · 独立验收与对照评测工作台</h1>
+          <p className="page-header__sub">
+            面向「正侧机位定义 → 自动化视频/构图/状态机评测 → 故障注入复核 → 三方案同样本对照 → 5 轮换盒盲测与反重放审计」的一体化前后端工作台。
+          </p>
+        </div>
+        <div className="page-header__meta">
+          <span className={`badge ${backendLive ? 'badge--ok' : 'badge--gold'}`}>
+            {backendLive ? '本地 Python 后端已连接' : '纯静态交互模式 (GitHub Pages 就绪)'}
+          </span>
+          <span className="badge">数据源：{dataSource === 'live-api' ? 'Live REST API' : '实测编译快照'}</span>
+        </div>
+      </div>
+
+      {/* Top KPI Row */}
+      <div className="grid grid--4">
+        <div className="kpi-card">
+          <span className="kpi-card__label">单轮构图硬红线</span>
+          <span className="kpi-card__value">≥ 80%</span>
+          <span className="kpi-card__note">可见帧目标中心落入中央 60% × 60% 区域</span>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-card__label">正侧连续清晰时长</span>
+          <span className="kpi-card__value">≥ 2.0s × 2</span>
+          <span className="kpi-card__note">先正面商标、后右侧纹理；成片 10–20s 可解码</span>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-card__label">当前盲测样例结果</span>
+          <span className={`kpi-card__value ${blind?.suite_passed ? 'kpi-card__value--ok' : 'kpi-card__value--err'}`}>
+            {blind ? `${blind.pass_count} / ${blind.raw_denominator}` : '—'}
+          </span>
+          <span className="kpi-card__note">
+            原始分母不可删减；至少 4/5 独立通过且反重放零冲突
+          </span>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-card__label">W3 对照实验留档</span>
+          <span className="kpi-card__value">{comp ? `${comp.total_runs_audited} 轮` : '—'}</span>
+          <span className="kpi-card__note">固定脚本 vs 视觉跟拍 vs 候选规划（含失败样本）</span>
+        </div>
+      </div>
+
+      {/* Red-Line Banner */}
+      <div className="callout callout--err">
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+          <AlertTriangle size={20} style={{ flexShrink: 0, marginTop: 2 }} />
+          <div>
+            <strong>独立验收铁律（一票否决项）：</strong>
+            隐去失败次数整组成功率作废，按原始分母重算；仿真、电脑端视觉跑分、人工补拍、手剪、手扶相机、旧片补位或同片重复播放 5 遍均不计独立成功。
+          </div>
+        </div>
+      </div>
+
+      {/* Backend I/O Control Card */}
+      <div className="card">
+        <div className="card__header">
+          <span className="card__title">
+            <Database size={18} />
+            前后端 I/O 连接与本地一键启动
+          </span>
+          <button type="button" className="btn btn--sm btn--primary" onClick={onRefresh}>
+            <Activity size={14} />
+            重新探测后端并刷新数据
+          </button>
+        </div>
+        <div className="grid grid--2">
+          <div className="stack" style={{ gap: 10 }}>
+            <label style={{ fontSize: 13, fontWeight: 600 }}>本地 Python 后端地址（支持真实 MP4 / ffprobe / 磁盘目录评测）</label>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input
+                className="input mono"
+                value={backendUrl}
+                onChange={(e) => onChangeBackendUrl(e.target.value)}
+                placeholder="http://127.0.0.1:8765"
+              />
+              <button type="button" className="btn" onClick={onRefresh}>
+                连接
+              </button>
+            </div>
+            <p style={{ fontSize: 13, color: 'var(--color-text-2)' }}>
+              部署在 GitHub Pages 时无需启动后端即可在线体验所有视图、状态机审计、故障用例演练、三方案对照和 5 轮盲测反重放模拟；本地实机验收时启动 Python 服务即可直接评测磁盘上的真实 MP4 原片与成片目录。
+            </p>
+          </div>
+          <div>
+            <pre className="code-block">{`# 1. 运行自动化单元测试（含真实 FFmpeg 与 5x 重放作弊拦截）
+python -m unittest discover -s tests -v
+
+# 2. 一键生成真实合成 MP4 演示目录并评测
+python -m backend.cli gen-demo
+
+# 3. 启动本地全栈 REST API 服务（默认 8765 端口）
+python -m backend.cli serve --port 8765`}</pre>
+          </div>
+        </div>
+      </div>
+
+      {/* 4-Week Milestone Grid */}
+      <div className="card">
+        <div className="card__header">
+          <span className="card__title">
+            <ClipboardCheck size={18} />
+            四周个人责任书执行路线（设计对照 · 独立验收）
+          </span>
+          <span className="badge badge--gold">W1 → W4 全闭环</span>
+        </div>
+        <div className="grid grid--4">
+          {FOUR_WEEK_MILESTONES.map((m) => (
+            <div key={m.week} className="card--subtle" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span className="badge badge--gold mono">{m.week}</span>
+                <strong style={{ fontSize: 15 }}>{m.title}</strong>
+              </div>
+              <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: 'var(--color-text-2)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {m.deliverables.map((d, i) => (
+                  <li key={i}>{d}</li>
+                ))}
+              </ul>
+              <div style={{ marginTop: 'auto', paddingTop: 8, borderTop: '1px solid var(--color-border)', fontSize: 12.5, color: 'var(--color-text)' }}>
+                <strong>验收关口：</strong>{m.gate}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Quick Module Launchers */}
+      <div className="grid grid--3">
+        <button type="button" className="card" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => onNavigate('spec')}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <span className="card__title"><FileCode2 size={17} /> W1 规范与数据契约</span>
+            <ArrowRight size={16} />
+          </div>
+          <p style={{ fontSize: 13.5, color: 'var(--color-text-2)' }}>
+            查看正侧机位几何示意、60%×60% 中心区数学边界、一键复制团队 JSON/CSV 协议，以及本地封存未公开盲测盒台账。
+          </p>
+        </button>
+
+        <button type="button" className="card" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => onNavigate('evaluator')}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <span className="card__title"><CheckCircle2 size={17} /> W2 单轮自动评测</span>
+            <ArrowRight size={16} />
+          </div>
+          <p style={{ fontSize: 13.5, color: 'var(--color-text-2)' }}>
+            交互查看 16:9 构图轨迹画布、清晰度时间线、FFprobe 解码探针、SHA-256 指纹与剪辑清单原片溯源。
+          </p>
+        </button>
+
+        <button type="button" className="card" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => onNavigate('faults')}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <span className="card__title"><ShieldAlert size={17} /> W2 故障注入与状态机审计</span>
+            <ArrowRight size={16} />
+          </div>
+          <p style={{ fontSize: 13.5, color: 'var(--color-text-2)' }}>
+            8 类故障用例清单 + 在线交互审计器：一键测移动超时、桌面伪造到位、仅 accepted 抢录、权限拒绝假成功。
+          </p>
+        </button>
+
+        <button type="button" className="card" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => onNavigate('compare')}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <span className="card__title"><GitCompare size={17} /> W3 三方案同样本对照</span>
+            <ArrowRight size={16} />
+          </div>
+          <p style={{ fontSize: 13.5, color: 'var(--color-text-2)' }}>
+            量化对比固定脚本 vs 视觉跟拍 vs 候选规划的中心区命中率、清晰时长、抖动与 ID 跳变，全量展示失败原因。
+          </p>
+        </button>
+
+        <button type="button" className="card" style={{ textAlign: 'left', cursor: 'pointer', gridColumn: 'span 2' }} onClick={() => onNavigate('blindtest')}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <span className="card__title"><ShieldCheck size={17} /> W4 换盒盲测控制台 &amp; 5x 防重放演练</span>
+            <ArrowRight size={16} />
+          </div>
+          <p style={{ fontSize: 13.5, color: 'var(--color-text-2)' }}>
+            内置 5 轮独立新目录台账、现场追问「同片播 5 遍能否算 5 次成功」一键反作弊演练、新增实测轮次登记与一键导出 Markdown 验收报告 / 补交核查单。
+          </p>
+        </button>
+      </div>
+    </div>
+  );
+}
