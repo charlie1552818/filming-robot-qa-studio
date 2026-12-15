@@ -7,6 +7,7 @@ import {
   Database,
   FileCode2,
   GitCompare,
+  GitFork,
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
@@ -216,7 +217,17 @@ python -m backend.cli serve --port 8765`}</pre>
           </p>
         </button>
 
-        <button type="button" className="card" style={{ textAlign: 'left', cursor: 'pointer', gridColumn: 'span 2' }} onClick={() => onNavigate('blindtest')}>
+        <button type="button" className="card" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => onNavigate('planner')}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <span className="card__title"><GitFork size={17} /> W3 微软 Fork 规划改造 &amp; 源码实时阅读</span>
+            <ArrowRight size={16} />
+          </div>
+          <p style={{ fontSize: 13.5, color: 'var(--color-text-2)' }}>
+            在线阅读已推送至 charlie1552818 的微软 GPT-4V / ChatGPT 改造版全量源码、Diff 与 GitHub 最新提交，并一键核验编译产出的状态机日志。
+          </p>
+        </button>
+
+        <button type="button" className="card" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => onNavigate('blindtest')}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
             <span className="card__title"><ShieldCheck size={17} /> W4 换盒盲测控制台 &amp; 5x 防重放演练</span>
             <ArrowRight size={16} />

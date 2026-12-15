@@ -4,7 +4,77 @@ export type WorkspaceView =
   | 'evaluator'
   | 'faults'
   | 'compare'
+  | 'planner'
   | 'blindtest';
+
+export interface ForkCommitItem {
+  sha: string;
+  short_sha: string;
+  message: string;
+  date: string;
+  author: string;
+  html_url: string;
+}
+
+export interface ForkFileItem {
+  path: string;
+  status: string;
+  category: 'prompt' | 'python' | 'docs' | 'output_test' | string;
+  additions: number;
+  deletions: number;
+  size_bytes?: number;
+  content: string;
+  patch: string;
+  blob_url: string;
+  raw_url: string;
+}
+
+export interface ForkRepoSnapshot {
+  id: string;
+  owner: string;
+  repo: string;
+  upstream: string;
+  branch: string;
+  title: string;
+  tagline: string;
+  repo_url: string;
+  upstream_url: string;
+  compare_url: string;
+  base_sha: string;
+  head_sha: string;
+  head_short_sha: string;
+  total_files_changed: number;
+  total_additions: number;
+  total_deletions: number;
+  commits: ForkCommitItem[];
+  files: ForkFileItem[];
+}
+
+export interface CompiledPlannerScenario {
+  id: string;
+  label: string;
+  route: string;
+  scene: Record<string, unknown>;
+  plan: {
+    task_cohesion?: {
+      task_sequence?: string[];
+      step_instructions?: string[];
+      target_view_roles?: string[];
+    };
+    expected_postconditions?: Record<string, unknown>;
+    safety_and_audit_gates?: string[];
+    instruction_summary?: string;
+  };
+  agent_events: AgentEvent[];
+  edit_manifest: Record<string, unknown>;
+}
+
+export interface MicrosoftForksBundle {
+  generated_at: string;
+  schema_version: string;
+  repos: ForkRepoSnapshot[];
+  compiled_scenarios: CompiledPlannerScenario[];
+}
 
 export type ThemeMode = 'light' | 'dark';
 

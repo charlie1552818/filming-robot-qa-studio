@@ -115,6 +115,15 @@ def make_handler(project_root: str, sample_root: str, static_dir: str):
                 )
                 return
 
+            if path == "/api/forks":
+                bundle_path = os.path.join(project_root, "frontend", "public", "microsoft-forks-bundle.json")
+                if os.path.isfile(bundle_path):
+                    with open(bundle_path, encoding="utf-8") as f:
+                        self._send_json(200, json.load(f))
+                else:
+                    self._send_json(404, {"error": "microsoft-forks-bundle.json not found"})
+                return
+
             # Static frontend fallback when frontend/dist exists
             if os.path.isdir(static_dir):
                 rel = path.lstrip("/") or "index.html"

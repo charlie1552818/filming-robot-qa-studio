@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   FileCode2,
+  GitFork,
   Moon,
   ShieldAlert,
   ShieldCheck,
@@ -16,6 +17,7 @@ import { ComparisonView } from './components/ComparisonView';
 import { EvaluatorView } from './components/EvaluatorView';
 import { FaultSuiteView } from './components/FaultSuiteView';
 import { OverviewView } from './components/OverviewView';
+import { PlannerForksView } from './components/PlannerForksView';
 import { SpecContractView } from './components/SpecContractView';
 import type { StudioDataset, ThemeMode, WorkspaceView } from './types';
 
@@ -32,6 +34,7 @@ const NAV_ITEMS: Array<{
   { id: 'evaluator', label: 'W2 自动评测', shortLabel: '评测', icon: CheckCircle2 },
   { id: 'faults', label: 'W2 故障审计', shortLabel: '故障', icon: ShieldAlert },
   { id: 'compare', label: 'W3 多维对照', shortLabel: '对照', icon: BarChart3 },
+  { id: 'planner', label: 'W3 规划改造', shortLabel: '规划', icon: GitFork },
   { id: 'blindtest', label: 'W4 换盒盲测', shortLabel: '盲测', icon: ShieldCheck },
 ];
 
@@ -43,6 +46,7 @@ function readInitialView(): WorkspaceView {
     raw === 'evaluator' ||
     raw === 'faults' ||
     raw === 'compare' ||
+    raw === 'planner' ||
     raw === 'blindtest'
   ) {
     return raw;
@@ -203,6 +207,7 @@ export default function App() {
           />
         )}
         {activeView === 'compare' && <ComparisonView dataset={dataset} />}
+        {activeView === 'planner' && <PlannerForksView onToast={flashToast} />}
         {activeView === 'blindtest' && (
           <BlindTestView dataset={dataset} onToast={flashToast} />
         )}
