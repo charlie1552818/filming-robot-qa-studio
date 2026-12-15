@@ -201,7 +201,7 @@ export function SpecContractView({ onToast }: Props) {
       <div className="card">
         <div className="card__header">
           <span className="card__title">③ 团队统一数据与日志接口契约（直接发给视觉/联调/拍摄端）</span>
-          <span className="badge mono">schema v1.0.0</span>
+          <span className="badge mono">schema v1.1.0</span>
         </div>
         <div className="grid grid--3">
           <div className="stack" style={{ gap: 8 }}>
@@ -232,6 +232,40 @@ export function SpecContractView({ onToast }: Props) {
               </button>
             </div>
             <pre className="code-block">{MANIFEST_CONTRACT_SNIPPET}</pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Hardware Topology & Isolation Baseline (v1.1) */}
+      <div className="card">
+        <div className="card__header">
+          <span className="card__title">④ 硬件拓扑、端侧合规与多源对照登记口径（v1.1 新增）</span>
+          <span className="badge badge--gold">手机 vs 工业相机 · 实机 vs 仿真分列</span>
+        </div>
+        <div className="grid grid--4">
+          <div className="card--subtle">
+            <strong style={{ fontSize: 14 }}>高通计算手机端侧红线</strong>
+            <p style={{ fontSize: 13, color: 'var(--color-text-2)', marginTop: 6 }}>
+              轻量视觉检测/跟踪（NCNN / MNN / TFLite + OpenCV）须在真实高通安卓计算手机运行，并记录 <code className="mono">compute_device_model</code> 与推理 <code className="mono">P95</code>；桌面 PC 跑分严禁替代实机验收。
+            </p>
+          </div>
+          <div className="card--subtle">
+            <strong style={{ fontSize: 14 }}>手机摄影 vs 工业摄像头</strong>
+            <p style={{ fontSize: 13, color: 'var(--color-text-2)', marginTop: 6 }}>
+              支持以 <code className="mono">capture_source</code> 区分 <code className="mono">smartphone_camera</code>（局域网 Wi-Fi/HTTP 控制与回传）与 <code className="mono">industrial_camera</code>，在同一商品盒上量化对比清晰度、抖动与端到端时延。
+            </p>
+          </div>
+          <div className="card--subtle">
+            <strong style={{ fontSize: 14 }}>桌面小臂 / 云台与串口链路</strong>
+            <p style={{ fontSize: 13, color: 'var(--color-text-2)', marginTop: 6 }}>
+              统一登记 <code className="mono">actuator_type</code>（二轴云台 / 桌面六轴臂）与 <code className="mono">comm_link</code>（Wi-Fi UDP / USB 串口）；丢包或回执超时必须走 <code className="mono">FLT-10</code> 审计阻断盲录。
+            </p>
+          </div>
+          <div className="card--subtle">
+            <strong style={{ fontSize: 14 }}>规划 / 验证 / 终态三分离</strong>
+            <p style={{ fontSize: 13, color: 'var(--color-text-2)', marginTop: 6 }}>
+              虚拟仿真仅记入 <code className="mono">simulation</code> 独立分栏用于逻辑预演；模型自报完成但独立核验未通过一律计入<strong>误报完成率（FP Rate）</strong>。
+            </p>
           </div>
         </div>
       </div>

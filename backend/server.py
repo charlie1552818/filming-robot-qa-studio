@@ -32,6 +32,19 @@ def _discover_run_dirs(base_dir: str) -> List[str]:
     return found
 
 
+def _rel_dir(path: str, root: str) -> str:
+    try:
+        return os.path.relpath(path, root).replace("\\", "/")
+    except ValueError:
+        return path.replace("\\", "/")
+
+
+def _sanitize_report(rep: Dict[str, Any], root: str) -> Dict[str, Any]:
+    if rep.get("run_dir"):
+        rep["run_dir"] = _rel_dir(str(rep["run_dir"]), root)
+    return rep
+
+
 def make_handler(project_root: str, sample_root: str, static_dir: str):
     class QAHandler(BaseHTTPRequestHandler):
         def _send_cors(self) -> None:
@@ -70,8 +83,8 @@ def make_handler(project_root: str, sample_root: str, static_dir: str):
                     {
                         "ok": True,
                         "service": "filming-robot-qa-studio-backend",
-                        "version": "1.0.0",
-                        "sample_root": sample_root,
+                        "version": "1.1.0",
+                        "sample_root": _rel_dir(sample_root, project_root),
                     },
                 )
                 return
@@ -90,8 +103,8 @@ def make_handler(project_root: str, sample_root: str, static_dir: str):
             if path == "/api/runs":
                 blind_dirs = _discover_run_dirs(os.path.join(sample_root, "blind_test_rounds"))
                 comp_dirs = _discover_run_dirs(os.path.join(sample_root, "strategy_comparison"))
-                blind_reports = [evaluate_run_directory(d) for d in blind_dirs]
-                comp_reports = [evaluate_run_directory(d) for d in comp_dirs]
+                blind_reports = [_sanitize_report(evaluate_run_directory(d), project_root) for d in blind_dirs]
+                comp_reports = [_sanitize_report(evaluate_run_directory(d), project_root) for d in comp_dirs]
                 self._send_json(
                     200,
                     {
@@ -139,7 +152,7 @@ def make_handler(project_root: str, sample_root: str, static_dir: str):
                         target = str(body["run_dir"])
                         if not os.path.isabs(target):
                             target = os.path.join(project_root, target)
-                        rep = evaluate_run_directory(target)
+                        rep = _sanitize_report(evaluate_run_directory(target), project_root)
                     else:
                         rep = evaluate_run_payload(
                             meta=body.get("meta") or {},

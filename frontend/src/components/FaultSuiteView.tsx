@@ -48,10 +48,10 @@ export function FaultSuiteView({ backendLive, backendUrl, onToast }: Props) {
     <div className="stack">
       <div className="page-header">
         <div className="page-header__main">
-          <span className="page-header__eyebrow">W2 FAULT INJECTION &amp; AGENT STATE-MACHINE AUDITOR</span>
+          <span className="page-header__eyebrow">W2 FAULT INJECTION &amp; AGENT STATE-MACHINE AUDITOR V1.1</span>
           <h1>W2 故障注入用例矩阵与 Agent 状态机在线审计器</h1>
           <p className="page-header__sub">
-            覆盖移动超时、机位无效、桌面伪造到位、拍摄端拒权、断连、空文件、遮挡丢失与旧片重放 8 类故障用例；可现场编辑日志并一键跑状态机合规校验。
+            覆盖移动超时、机位无效、桌面伪造到位、拍摄端拒权、断连、空文件、遮挡丢失、旧片重放、规划/验证分离误报完成与 ESP32/串口回执超时共 10 类故障用例；可现场编辑日志并一键跑状态机合规校验。
           </p>
         </div>
       </div>
@@ -122,7 +122,13 @@ export function FaultSuiteView({ backendLive, backendUrl, onToast }: Props) {
                     <span className="badge mono">引擎: {auditResult.via}</span>
                   </div>
                   <p style={{ marginTop: 6, fontSize: 13 }}>
-                    事件数: {auditResult.report.event_count} · 终态: <code className="mono">{auditResult.report.final_state}</code> · 录制请求: {auditResult.report.record_starts}
+                    事件数: {auditResult.report.event_count} · 事件跨度:{' '}
+                    <strong className="mono">{((auditResult.report.event_span_ms ?? 0) / 1000).toFixed(2)}s</strong> · 终态:{' '}
+                    <code className="mono">{auditResult.report.final_state}</code> · 故障/恢复:{' '}
+                    <strong className="mono">
+                      {auditResult.report.fault_events_count ?? 0}/{auditResult.report.recovered_fault_count ?? 0}
+                    </strong>{' '}
+                    · 自报完成: <strong className="mono">{auditResult.report.agent_claimed_completed ? 'YES' : 'NO'}</strong>
                   </p>
                 </div>
 
@@ -155,11 +161,11 @@ export function FaultSuiteView({ backendLive, backendUrl, onToast }: Props) {
         </div>
       </div>
 
-      {/* Full 8-Case Fault Injection Matrix */}
+      {/* Full 10-Case Fault Injection Matrix */}
       <div className="card">
         <div className="card__header">
-          <span className="card__title">W2 标准 8 类故障注入测试用例手册（供提交复核）</span>
-          <span className="badge badge--gold">FLT-01 ~ FLT-08</span>
+          <span className="card__title">W2 标准 10 类故障注入测试用例手册（供提交复核）</span>
+          <span className="badge badge--gold">FLT-01 ~ FLT-10</span>
         </div>
         <div className="table-wrap">
           <table className="studio-table">

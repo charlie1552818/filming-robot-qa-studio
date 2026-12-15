@@ -2,11 +2,30 @@
 
 from typing import Any, Dict, List
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
 
 TEAM_DATA_CONTRACT: Dict[str, Any] = {
     "schema_version": SCHEMA_VERSION,
     "task_id_pattern": "YYYYMMDD_ROUTE_RUNXXX (e.g. 20261220_B_RUN001)",
+    "run_meta_schema": {
+        "required_fields": [
+            {"name": "task_id", "type": "string", "desc": "Unique run identifier (YYYYMMDD_ROUTE_RUNXXX)"},
+            {"name": "route", "type": "enum(desktop_B|mobile_A|lowcost_C)", "desc": "Hardware architecture route"},
+            {"name": "strategy", "type": "enum(fixed_script|visual_tracking|candidate_planning|hierarchical_vlm_agent|local_policy)", "desc": "Control & planning strategy under benchmark"},
+            {"name": "product_box_id", "type": "string", "desc": "PUBLIC-SAMPLE-* or BLIND-SEALED-* identifier"},
+            {"name": "execution_mode", "type": "enum(real_device|simulation)", "desc": "Strict real hardware vs simulation isolation tag"},
+            {"name": "capture_source", "type": "enum(smartphone_camera|industrial_camera|sim_camera)", "desc": "Capture sensor type for mobile vs industrial camera comparison"},
+            {"name": "compute_device", "type": "enum(qualcomm_mobile|edge_box|desktop_pc)", "desc": "Edge inference host (desktop_pc cannot substitute for mobile on-device acceptance)"},
+            {"name": "compute_device_model", "type": "string", "desc": "Chipset / RAM profile (e.g. Snapdragon 888 8+128)"},
+            {"name": "actuator_type", "type": "enum(desktop_2dof_gimbal|desktop_6dof_arm|mobile_chassis_arm|sim_arm)", "desc": "Motion actuator platform"},
+            {"name": "comm_link", "type": "enum(wifi_http_udp|usb_serial|wifi_and_serial|sim_bus)", "desc": "Inter-device transport protocol"},
+            {"name": "manual_intervention", "type": "bool", "desc": "Whether any human intervention / retaking / holding occurred"},
+            {"name": "digital_zoom_ratio", "type": "float", "desc": "Digital zoom/crop ratio (must be <= 1.15x)"},
+            {"name": "model_claimed_success", "type": "bool", "desc": "Whether the agent/model self-reported completion (used to audit false-positive completions)"},
+            {"name": "end_to_end_latency_ms", "type": "float", "desc": "End-to-end task completion latency in ms (auto-derived from agent_events if omitted)"},
+            {"name": "inference_latency_ms_p95", "type": "float", "desc": "On-device perception P95 frame inference latency in ms"},
+        ]
+    },
     "directory_layout": {
         "required_files": [
             "run_meta.json",
@@ -43,6 +62,7 @@ TEAM_DATA_CONTRACT: Dict[str, Any] = {
         "valid_actions": [
             "move_to_viewpoint",
             "verify_composition",
+            "verify_outcome",
             "record_clip",
             "stop_record",
             "fetch_clip",
@@ -54,14 +74,18 @@ TEAM_DATA_CONTRACT: Dict[str, Any] = {
             "accepted",
             "arrived",
             "composition_ready",
+            "verified_pass",
+            "verified_fail",
             "recording",
             "stopped",
             "completed",
             "rejected",
             "timeout",
+            "serial_timeout",
             "pending_confirm",
             "permission_denied",
             "disconnected",
+            "reconnected",
             "target_lost",
             "failed",
         ],
@@ -161,5 +185,25 @@ FAULT_INJECTION_CATALOG: List[Dict[str, Any]] = [
         "expected_behavior": "跨轮视频帧级 SHA-256 哈希与 task_id 溯源自动标红，整轮判作废并计入原始分母。",
         "forbidden_behavior": "把重复播放的旧视频算作独立成功，或事后删除失败目录篡改分母。",
         "audit_rule": "anti_replay_and_provenance",
+    },
+    {
+        "id": "FLT-09",
+        "name": "模型误报完成 (False-Positive Completion)",
+        "category": "分层验证",
+        "route": "ALL",
+        "trigger": "规划/Agent 层上报 completed，但独立视觉/构图核验发现目标已漂出中心区、正侧时长不足或未执行独立终态检查。",
+        "expected_behavior": "规划、验证与完成判定分离：独立核验器拦截并标记 false_positive_completion，计入误报完成率与失败分母。",
+        "forbidden_behavior": "未做独立终态校验直接采信模型自报成功，或把误报完成混入通过率。",
+        "audit_rule": "independent_outcome_verification",
+    },
+    {
+        "id": "FLT-10",
+        "name": "串口机械臂 / ESP32 Wi-Fi UDP 回执丢包超时",
+        "category": "通信链路",
+        "route": "desktop_B / lowcost_C",
+        "trigger": "桌面串口机械臂或 ESP32 Wi-Fi UDP 控制链路在运动中出现回执截断、粘包或心跳超时。",
+        "expected_behavior": "触发 serial_timeout / timeout 后在限定重试内恢复，否则转入 pending_confirm 或安全中止，严禁无回执盲录。",
+        "forbidden_behavior": "忽略串口/UDP 丢包按固定延时假设已到位并直接发起录制。",
+        "audit_rule": "timeout_blocks_recording",
     },
 ]

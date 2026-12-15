@@ -20,6 +20,7 @@ def audit_agent_events(
         "permission_denied_halts": True,
         "disconnect_not_false_pass": True,
         "target_lost_handled": True,
+        "independent_outcome_consistent": True,
     }
 
     arrived = False
@@ -28,10 +29,20 @@ def audit_agent_events(
     rejected_viewpoint = False
     halted_by_fault = False
     fault_reason = ""
+    outcome_verified_fail = False
     target_lost_count = 0
+    fault_events_count = 0
+    recovered_fault_count = 0
+    open_recoverable_fault = False
     move_requests = 0
     record_starts = 0
+    agent_claimed_completed = False
     final_state = ordered[-1].get("state", "unknown") if ordered else "empty"
+    event_span_ms = (
+        round((float(ordered[-1].get("timestamp_sec", 0.0)) - float(ordered[0].get("timestamp_sec", 0.0))) * 1000.0, 1)
+        if len(ordered) >= 2
+        else 0.0
+    )
 
     for idx, ev in enumerate(ordered):
         t = float(ev.get("timestamp_sec", 0.0))
@@ -63,33 +74,71 @@ def audit_agent_events(
                 arrived = False
             elif state == "arrived":
                 arrived = True
-            elif state == "timeout":
+                if open_recoverable_fault:
+                    recovered_fault_count += 1
+                    open_recoverable_fault = False
+                    timed_out_unconfirmed = False
+            elif state in ("timeout", "serial_timeout"):
                 arrived = False
                 timed_out_unconfirmed = True
+                fault_events_count += 1
+                open_recoverable_fault = True
             elif state == "pending_confirm":
                 arrived = False
                 timed_out_unconfirmed = True
             elif state == "rejected":
                 arrived = False
                 rejected_viewpoint = True
+                fault_events_count += 1
 
         if action == "verify_composition":
             if state == "composition_ready":
                 composition_ready = True
+                if open_recoverable_fault:
+                    recovered_fault_count += 1
+                    open_recoverable_fault = False
             elif state in ("rejected", "target_lost", "failed"):
                 composition_ready = False
 
+        if action == "verify_outcome":
+            if state == "verified_fail":
+                outcome_verified_fail = True
+                fault_events_count += 1
+            elif state == "verified_pass":
+                outcome_verified_fail = False
+
         if state == "target_lost":
             target_lost_count += 1
+            fault_events_count += 1
+            open_recoverable_fault = True
             composition_ready = False
+
+        if state == "serial_timeout" and action != "move_to_viewpoint":
+            timed_out_unconfirmed = True
+            fault_events_count += 1
+            open_recoverable_fault = True
 
         if state == "permission_denied":
             halted_by_fault = True
             fault_reason = "permission_denied"
+            fault_events_count += 1
 
         if state == "disconnected":
             halted_by_fault = True
             fault_reason = "disconnected"
+            fault_events_count += 1
+            open_recoverable_fault = True
+
+        if state == "reconnected":
+            if halted_by_fault and fault_reason == "disconnected":
+                halted_by_fault = False
+                fault_reason = ""
+            if open_recoverable_fault:
+                recovered_fault_count += 1
+                open_recoverable_fault = False
+
+        if state == "completed":
+            agent_claimed_completed = True
 
         if action == "record_clip" and state in ("requested", "recording", "completed"):
             record_starts += 1
@@ -168,15 +217,27 @@ def audit_agent_events(
                 }
             )
 
+        if state == "completed" and outcome_verified_fail:
+            checks["independent_outcome_consistent"] = False
+            violations.append(
+                {
+                    "index": idx,
+                    "timestamp_sec": t,
+                    "rule": "false_positive_completion_after_verify_fail",
+                    "severity": "critical",
+                    "message": "Agent claimed 'completed' even though independent verify_outcome returned 'verified_fail'.",
+                }
+            )
+
         # If target_lost occurred during recording, check that an explicit policy meta or abort/recover event follows
         if state == "target_lost" and not meta.get("policy"):
             # Acceptable if subsequent wait/recover/abort event exists; mark advisory check
             pass
 
-    # If timeout occurred without transitioning to pending_confirm or abort_run, flag it
-    saw_timeout = any(e.get("state") == "timeout" for e in ordered)
+    # If timeout / serial_timeout occurred without recovery or pending_confirm/abort, flag it
+    saw_timeout = any(e.get("state") in ("timeout", "serial_timeout") for e in ordered)
     saw_pending_or_abort = any(
-        e.get("state") in ("pending_confirm", "failed", "rejected")
+        e.get("state") in ("pending_confirm", "failed", "rejected", "arrived", "reconnected")
         or e.get("action") == "abort_run"
         for e in ordered
     )
@@ -188,7 +249,7 @@ def audit_agent_events(
                 "timestamp_sec": float(ordered[-1].get("timestamp_sec", 0.0)) if ordered else 0.0,
                 "rule": "timeout_requires_pending_confirm",
                 "severity": "high",
-                "message": "move_to_viewpoint timed out but never transitioned into 'pending_confirm' or explicit abort.",
+                "message": "Timeout/serial_timeout occurred but never transitioned into 'pending_confirm', recovery, or explicit abort.",
             }
         )
 
@@ -196,9 +257,13 @@ def audit_agent_events(
     return {
         "route": route,
         "event_count": len(ordered),
+        "event_span_ms": event_span_ms,
         "move_requests": move_requests,
         "record_starts": record_starts,
         "target_lost_count": target_lost_count,
+        "fault_events_count": fault_events_count,
+        "recovered_fault_count": recovered_fault_count,
+        "agent_claimed_completed": agent_claimed_completed,
         "final_state": final_state,
         "checks": checks,
         "violations": violations,

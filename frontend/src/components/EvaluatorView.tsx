@@ -16,6 +16,19 @@ const CHECK_LABELS: Record<string, string> = {
   manifest_traceable: '剪辑清单可溯源',
 };
 
+const CAPTURE_LABELS: Record<string, string> = {
+  smartphone_camera: '手机摄影',
+  industrial_camera: '工业摄像头',
+  sim_camera: '仿真相机',
+};
+
+const ACTUATOR_LABELS: Record<string, string> = {
+  desktop_2dof_gimbal: '桌面二轴云台',
+  desktop_6dof_arm: '桌面六轴机械臂',
+  mobile_chassis_arm: '移动底盘+机械臂',
+  sim_arm: '仿真执行器',
+};
+
 interface Props {
   dataset: StudioDataset | null;
   backendLive: boolean;
@@ -76,6 +89,12 @@ export function EvaluatorView({ dataset, backendLive, backendUrl, onToast }: Pro
           </p>
         </div>
         <div className="page-header__meta">
+          <span className={`badge ${activeRun.execution_mode === 'real_device' ? 'badge--ok' : 'badge--warn'}`}>
+            {activeRun.execution_mode === 'real_device' ? '实机硬件' : '虚拟仿真 (不抵交实物)'}
+          </span>
+          <span className="badge badge--gold">
+            {CAPTURE_LABELS[activeRun.capture_source || ''] || activeRun.capture_source || '未标注传感器'}
+          </span>
           <span className={`badge ${activeRun.overall_pass ? 'badge--ok' : 'badge--err'}`}>
             {activeRun.overall_pass ? 'VERDICT: PASS' : 'VERDICT: FAIL'}
           </span>
@@ -87,7 +106,7 @@ export function EvaluatorView({ dataset, backendLive, backendUrl, onToast }: Pro
       <div className="card">
         <div className="grid grid--2">
           <div className="stack" style={{ gap: 8 }}>
-            <label style={{ fontSize: 13, fontWeight: 600 }}>切换已评测运行样本（含盲测 5 轮 + W3 对照 6 轮）</label>
+            <label style={{ fontSize: 13, fontWeight: 600 }}>切换已评测运行样本（含盲测 5 轮 + W3 多维对照 10 轮）</label>
             <select
               className="select mono"
               value={customReport ? '__custom__' : activeRun.task_id}
@@ -99,7 +118,9 @@ export function EvaluatorView({ dataset, backendLive, backendUrl, onToast }: Pro
               {customReport && <option value="__custom__">[本地实时评测] {customReport.task_id}</option>}
               {allRuns.map((r) => (
                 <option key={r.task_id} value={r.task_id}>
-                  {r.overall_pass ? '[PASS]' : '[FAIL]'} {r.task_id} · {r.strategy} · 中心区 {(r.framing.center_hit_rate * 100).toFixed(1)}%
+                  {r.overall_pass ? '[PASS]' : r.execution_mode === 'simulation' ? '[SIM-仅预演]' : '[FAIL]'}{' '}
+                  {r.false_positive_completion ? '[误报!] ' : ''}
+                  {r.task_id} · {CAPTURE_LABELS[r.capture_source || ''] || '手机'} · {r.strategy} · 中心区 {(r.framing.center_hit_rate * 100).toFixed(1)}%
                 </option>
               ))}
             </select>
@@ -150,6 +171,58 @@ export function EvaluatorView({ dataset, backendLive, backendUrl, onToast }: Pro
             </div>
           ))}
         </div>
+
+        {/* V1.1 Telemetry & Hardware Strip */}
+        <div
+          className="card--subtle"
+          style={{
+            marginTop: 14,
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 16,
+            fontSize: 13,
+            alignItems: 'center',
+          }}
+        >
+          <span>
+            采集源：<strong>{CAPTURE_LABELS[activeRun.capture_source || ''] || activeRun.capture_source || '—'}</strong>
+          </span>
+          <span>
+            计算端：<strong className="mono">{activeRun.compute_device}{activeRun.compute_device_model ? ` (${activeRun.compute_device_model})` : ''}</strong>
+          </span>
+          <span>
+            执行器 / 链路：<strong>{ACTUATOR_LABELS[activeRun.actuator_type || ''] || activeRun.actuator_type || '—'}</strong>
+            {' · '}
+            <code className="mono">{activeRun.comm_link || '—'}</code>
+          </span>
+          <span className="num">
+            端到端时延：<strong>{((activeRun.end_to_end_latency_ms || 0) / 1000).toFixed(2)} s</strong>
+            {activeRun.inference_latency_ms_p95 != null && (
+              <> · 推理 P95：<strong>{activeRun.inference_latency_ms_p95} ms</strong></>
+            )}
+          </span>
+          <span>
+            故障恢复：
+            <strong style={{ color: activeRun.had_fault ? (activeRun.fault_recovered ? 'var(--color-success)' : 'var(--color-error)') : 'var(--color-text-2)' }}>
+              {activeRun.had_fault ? (activeRun.fault_recovered ? '已自主恢复' : '未恢复') : '无故障'}
+            </strong>
+          </span>
+        </div>
+
+        {activeRun.false_positive_completion && (
+          <div className="callout callout--err" style={{ marginTop: 12 }}>
+            <strong>⚠️ 拦截到「误报完成 (False-Positive Completion)」：</strong>
+            系统/模型在本次运行中自报 <code className="mono">completed</code>，但独立结果校验判定实际未达标（规划、验证与终态判定分离机制生效，已强制计入误报完成率与失败分母）。
+          </div>
+        )}
+
+        {activeRun.execution_mode === 'simulation' && (
+          <div className="callout callout--warn" style={{ marginTop: 12 }}>
+            <strong>虚拟仿真预演标签：</strong>
+            本轮算法逻辑校验为 <strong className="mono">{activeRun.logic_pass ? 'LOGIC PASS' : 'LOGIC FAIL'}</strong>，但因 <code className="mono">execution_mode = simulation</code>，按规则永不计入实物验收通过率。
+          </div>
+        )}
+
         {activeRun.issues.length > 0 && (
           <div className="callout callout--err" style={{ marginTop: 14 }}>
             <strong>拦截原因明细（原样留档）：</strong>

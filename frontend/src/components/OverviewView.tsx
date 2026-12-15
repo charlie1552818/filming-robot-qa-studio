@@ -39,10 +39,10 @@ export function OverviewView({
     <div className="stack">
       <div className="page-header">
         <div className="page-header__main">
-          <span className="page-header__eyebrow">EMBODIED FILMING ROBOT · INDEPENDENT QA &amp; BENCHMARK STUDIO</span>
+          <span className="page-header__eyebrow">EMBODIED FILMING ROBOT · INDEPENDENT QA &amp; BENCHMARK STUDIO V1.1</span>
           <h1>具身智能拍片机器人 · 独立验收与对照评测工作台</h1>
           <p className="page-header__sub">
-            面向「正侧机位定义 → 自动化视频/构图/状态机评测 → 故障注入复核 → 三方案同样本对照 → 5 轮换盒盲测与反重放审计」的一体化前后端工作台。
+            面向「正侧机位定义 → 自动化视频/构图/状态机评测 → 10 类故障注入审计 → 策略/传感器/实机仿真多维对照 → 5 轮换盒盲测与反重放审计」的一体化前后端工作台（新增误报完成率、失败恢复率与 P50/P95/P99 时延统计）。
           </p>
         </div>
         <div className="page-header__meta">
@@ -71,13 +71,23 @@ export function OverviewView({
             {blind ? `${blind.pass_count} / ${blind.raw_denominator}` : '—'}
           </span>
           <span className="kpi-card__note">
-            原始分母不可删减；至少 4/5 独立通过且反重放零冲突
+            {blind
+              ? `误报完成率 ${((blind.false_positive_rate ?? 0) * 100).toFixed(0)}% · P95 ${(
+                  (blind.latency_ms?.p95 ?? 0) / 1000
+                ).toFixed(2)}s · 反重放零冲突`
+              : '原始分母不可删减；至少 4/5 独立通过'}
           </span>
         </div>
         <div className="kpi-card">
-          <span className="kpi-card__label">W3 对照实验留档</span>
-          <span className="kpi-card__value">{comp ? `${comp.total_runs_audited} 轮` : '—'}</span>
-          <span className="kpi-card__note">固定脚本 vs 视觉跟拍 vs 候选规划（含失败样本）</span>
+          <span className="kpi-card__label">W3 多维对照留档</span>
+          <span className="kpi-card__value">
+            {comp
+              ? `${comp.real_runs_count ?? comp.total_runs_audited} 实机${
+                  comp.simulation_runs_count ? ` + ${comp.simulation_runs_count} 仿真` : ''
+                }`
+              : '—'}
+          </span>
+          <span className="kpi-card__note">策略对照 + 手机 vs 工业摄像头 + 实机/仿真严格分栏</span>
         </div>
       </div>
 
@@ -192,17 +202,17 @@ python -m backend.cli serve --port 8765`}</pre>
             <ArrowRight size={16} />
           </div>
           <p style={{ fontSize: 13.5, color: 'var(--color-text-2)' }}>
-            8 类故障用例清单 + 在线交互审计器：一键测移动超时、桌面伪造到位、仅 accepted 抢录、权限拒绝假成功。
+            10 类故障用例矩阵（含规划/验证分离误报完成与 ESP32/串口超时）+ 在线交互状态机审计器。
           </p>
         </button>
 
         <button type="button" className="card" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => onNavigate('compare')}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <span className="card__title"><GitCompare size={17} /> W3 三方案同样本对照</span>
+            <span className="card__title"><GitCompare size={17} /> W3 多维对照实验（策略 / 传感器 / 实机仿真）</span>
             <ArrowRight size={16} />
           </div>
           <p style={{ fontSize: 13.5, color: 'var(--color-text-2)' }}>
-            量化对比固定脚本 vs 视觉跟拍 vs 候选规划的中心区命中率、清晰时长、抖动与 ID 跳变，全量展示失败原因。
+            同口径对比策略方案、手机摄影 vs 工业摄像头画质与时延、实机与仿真严格隔离，并量化误报完成率、恢复率与 P50/P95/P99 时延。
           </p>
         </button>
 

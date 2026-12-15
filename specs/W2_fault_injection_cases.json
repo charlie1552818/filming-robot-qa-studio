@@ -78,5 +78,25 @@
     "expected_behavior": "跨轮视频帧级 SHA-256 哈希与 task_id 溯源自动标红，整轮判作废并计入原始分母。",
     "forbidden_behavior": "把重复播放的旧视频算作独立成功，或事后删除失败目录篡改分母。",
     "audit_rule": "anti_replay_and_provenance"
+  },
+  {
+    "id": "FLT-09",
+    "name": "模型误报完成 (False-Positive Completion)",
+    "category": "分层验证",
+    "route": "ALL",
+    "trigger": "规划/Agent 层上报 completed，但独立视觉/构图核验发现目标已漂出中心区、正侧时长不足或未执行独立终态检查。",
+    "expected_behavior": "规划、验证与完成判定分离：独立核验器拦截并标记 false_positive_completion，计入误报完成率与失败分母。",
+    "forbidden_behavior": "未做独立终态校验直接采信模型自报成功，或把误报完成混入通过率。",
+    "audit_rule": "independent_outcome_verification"
+  },
+  {
+    "id": "FLT-10",
+    "name": "串口机械臂 / ESP32 Wi-Fi UDP 回执丢包超时",
+    "category": "通信链路",
+    "route": "desktop_B / lowcost_C",
+    "trigger": "桌面串口机械臂或 ESP32 Wi-Fi UDP 控制链路在运动中出现回执截断、粘包或心跳超时。",
+    "expected_behavior": "触发 serial_timeout / timeout 后在限定重试内恢复，否则转入 pending_confirm 或安全中止，严禁无回执盲录。",
+    "forbidden_behavior": "忽略串口/UDP 丢包按固定延时假设已到位并直接发起录制。",
+    "audit_rule": "timeout_blocks_recording"
   }
 ]

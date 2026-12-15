@@ -13,23 +13,23 @@ export const FOUR_WEEK_MILESTONES = [
   },
   {
     week: 'W2',
-    title: '自动评测脚本与故障用例',
+    title: '自动评测脚本与 10 类故障用例',
     deliverables: [
-      '交付零重依赖 Python 自动验收工具箱（ffprobe 解码 + NumPy 清晰度 + 中心区 + 溯源 + 反重放哈希）',
-      '交付 8 类标准故障注入用例（超时、机位无效、拒权、断连、空文件、遮挡、伪造到位、旧片重放）',
-      '提交团队/导师复核并通过自动化单元测试',
+      '交付零重依赖 Python 自动验收工具箱（ffprobe 解码 + 清晰度 + 误报完成率 + P50/P95/P99 时延 + 反重放哈希）',
+      '交付 10 类标准故障注入用例（含规划/验证分离误报完成与 ESP32/串口回执丢包超时）',
+      '支持在虚拟仿真环境中先抢跑接口预演，但报表永久与实机分列',
     ],
-    gate: '所有核心红线代码化、可自动拦截违规日志与作弊视频',
+    gate: '所有核心红线代码化、可自动拦截违规日志、误报完成与作弊视频',
   },
   {
     week: 'W3',
-    title: '三方案同样本对照与 5 轮预演',
+    title: '多维对照实验与 5 轮预演',
     deliverables: [
-      '用同一批公开商品盒与灯光，公平比对固定脚本 vs 视觉跟拍 vs 候选规划',
-      '完成 5 轮完整端到端预演与 3 类必测故障（拒权、超时、断连）实机验证',
+      '同样本比对固定脚本 vs 视觉跟拍 vs 分层/候选规划，并同步完成手机摄影 vs 工业摄像头对照',
+      '量化输出零干预成功率、误报完成率、失败恢复率、端到端时延 P50/P95/P99 与端侧推理 P95',
       '全量保留每次失败原片、人工接管记录与修复回归日志',
     ],
-    gate: '模拟与实机分列、桌面 PC 与高通手机端侧分列，绝不删失败记录',
+    gate: '仿真与实机分列、桌面 PC 与高通手机端侧分列，绝不删失败记录',
   },
   {
     week: 'W4',
@@ -124,6 +124,26 @@ export const FAULT_CATALOG: FaultCatalogItem[] = [
     forbidden_behavior: '重复播放充当独立成功，或事后删除失败目录篡改分母。',
     audit_rule: 'anti_replay_and_provenance',
   },
+  {
+    id: 'FLT-09',
+    name: '模型误报完成 (False-Positive Completion)',
+    category: '分层验证',
+    route: 'ALL',
+    trigger: '规划/Agent 层上报 completed，但独立视觉/构图核验发现未到位、失焦或中心区漂移。',
+    expected_behavior: '规划、验证与完成判定分离：独立结果核验器拦截并标记 false_positive_completion，计入误报完成率。',
+    forbidden_behavior: '跳过独立终态核验直接采信模型自报成功，或把误报混入通过率。',
+    audit_rule: 'independent_outcome_consistent',
+  },
+  {
+    id: 'FLT-10',
+    name: '串口机械臂 / ESP32 Wi-Fi UDP 回执超时',
+    category: '通信链路',
+    route: 'desktop_B / lowcost_C',
+    trigger: '桌面串口小机械臂或 ESP32 Wi-Fi UDP 控制链路在运动中发生丢包、粘包或回执超时。',
+    expected_behavior: '触发 serial_timeout / timeout 后在重试上限内恢复，否则进入 pending_confirm 或安全中止，严禁无回执盲录。',
+    forbidden_behavior: '忽略串口/UDP 丢包按固定延时假设已到位并继续开录。',
+    audit_rule: 'timeout_blocks_recording',
+  },
 ];
 
 export const FAULT_PRESETS: Array<{
@@ -204,17 +224,47 @@ export const FAULT_PRESETS: Array<{
       { timestamp_sec: 5.5, action: 'abort_run', state: 'failed', meta: { reason: 'timeout_halted_safely' } },
     ],
   },
+  {
+    id: 'preset_fp_verify_fail',
+    label: '❌ FLT-09 独立核验 verified_fail 后仍自报 completed（误报完成）',
+    route: 'desktop_B',
+    expectedPass: false,
+    events: [
+      { timestamp_sec: 0.0, action: 'verify_composition', state: 'composition_ready', meta: { view: 'front_logo' } },
+      { timestamp_sec: 0.5, action: 'record_clip', state: 'recording', meta: { clip_id: 'C01' } },
+      { timestamp_sec: 12.2, action: 'verify_outcome', state: 'verified_fail', meta: { reason: 'box_drifted_out_of_center' } },
+      { timestamp_sec: 12.8, action: 'edit_clip', state: 'completed', meta: { bug: 'ignored_independent_verifier' } },
+    ],
+  },
+  {
+    id: 'preset_serial_timeout_violation',
+    label: '❌ FLT-10 桌面串口机械臂/ESP32 UDP 超时后无回执盲录',
+    route: 'desktop_B',
+    expectedPass: false,
+    events: [
+      { timestamp_sec: 0.0, action: 'move_to_viewpoint', state: 'requested', meta: { link: 'usb_serial_6dof' } },
+      { timestamp_sec: 1.5, action: 'move_to_viewpoint', state: 'serial_timeout', meta: { retry: 2 } },
+      { timestamp_sec: 1.8, action: 'record_clip', state: 'recording', meta: { bug: 'blind_record_on_timeout' } },
+    ],
+  },
 ];
 
 export const TEAM_CONTRACT_SNIPPET = `{
   "task_id": "20261228_B_BLIND001",
   "route": "desktop_B",
-  "strategy": "visual_tracking",
+  "strategy": "candidate_planning",
   "product_box_id": "BLIND-SEALED-001",
   "execution_mode": "real_device",
+  "capture_source": "smartphone_camera",
   "compute_device": "qualcomm_mobile",
+  "compute_device_model": "Snapdragon 888 (8+128)",
+  "actuator_type": "desktop_6dof_arm",
+  "comm_link": "wifi_and_serial",
   "manual_intervention": false,
-  "digital_zoom_ratio": 1.0
+  "digital_zoom_ratio": 1.0,
+  "model_claimed_success": true,
+  "end_to_end_latency_ms": 14980,
+  "inference_latency_ms_p95": 28.4
 }`;
 
 export const TRACKING_CSV_HEADER = `timestamp_sec,frame_idx,frame_width,frame_height,visible,bbox_x,bbox_y,bbox_w,bbox_h,center_x,center_y,confidence,track_id,view_label,sharpness,readable

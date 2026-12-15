@@ -17,6 +17,15 @@ def _project_root() -> str:
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def _sanitize_run_dir(rep: dict, root: str) -> dict:
+    if rep.get("run_dir"):
+        try:
+            rep["run_dir"] = os.path.relpath(rep["run_dir"], root).replace("\\", "/")
+        except ValueError:
+            rep["run_dir"] = str(rep["run_dir"]).replace("\\", "/")
+    return rep
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="filming-robot-qa",
@@ -46,9 +55,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.cmd == "gen-demo":
+        root = _project_root()
         created = generate_demo_suite(args.out)
-        blind_reports = [evaluate_run_directory(d) for d in created["blind_rounds"]]
-        comp_reports = [evaluate_run_directory(d) for d in created["comparison_runs"]]
+        blind_reports = [_sanitize_run_dir(evaluate_run_directory(d), root) for d in created["blind_rounds"]]
+        comp_reports = [_sanitize_run_dir(evaluate_run_directory(d), root) for d in created["comparison_runs"]]
         summary = {
             "blind_suite": evaluate_blind_test_suite(blind_reports),
             "comparison": compare_strategies(comp_reports),

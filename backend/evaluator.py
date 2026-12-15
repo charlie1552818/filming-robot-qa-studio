@@ -13,6 +13,21 @@ from .state_machine_audit import audit_agent_events
 from .video_metrics import probe_video, sample_video_sharpness_and_fingerprint
 
 
+def _percentile(values: List[float], p: float) -> float:
+    """Compute linear-interpolated percentile p in [0, 100] without external deps."""
+    clean = sorted(float(v) for v in values if v is not None and v >= 0)
+    if not clean:
+        return 0.0
+    if len(clean) == 1:
+        return round(clean[0], 1)
+    k = (len(clean) - 1) * (p / 100.0)
+    f = int(k)
+    c = min(f + 1, len(clean) - 1)
+    if f == c:
+        return round(clean[f], 1)
+    return round(clean[f] + (clean[c] - clean[f]) * (k - f), 1)
+
+
 def _read_json(path: str) -> Any:
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -33,7 +48,13 @@ def evaluate_run_payload(
     task_id = str(meta.get("task_id", "UNKNOWN_TASK")).strip()
     route = str(meta.get("route", "desktop_B")).strip()
     mode = str(meta.get("execution_mode", "real_device")).strip()  # real_device | simulation
-    compute_device = str(meta.get("compute_device", "qualcomm_mobile")).strip()  # qualcomm_mobile | desktop_pc
+    capture_source = str(
+        meta.get("capture_source", "sim_camera" if mode == "simulation" else "smartphone_camera")
+    ).strip()  # smartphone_camera | industrial_camera | sim_camera
+    compute_device = str(meta.get("compute_device", "qualcomm_mobile")).strip()  # qualcomm_mobile | edge_box | desktop_pc
+    compute_device_model = str(meta.get("compute_device_model", "")).strip()
+    actuator_type = str(meta.get("actuator_type", "desktop_2dof_gimbal")).strip()
+    comm_link = str(meta.get("comm_link", "wifi_http_udp")).strip()
     strategy = str(meta.get("strategy", "visual_tracking")).strip()
     product_box = str(meta.get("product_box_id", "BOX-UNKNOWN")).strip()
     manual_intervention = bool(meta.get("manual_intervention", False))
@@ -100,6 +121,43 @@ def evaluate_run_payload(
     }
 
     overall_pass = all(checks_summary.values())
+    logic_pass = all(v for k, v in checks_summary.items() if k != "real_hardware")
+
+    # Independent outcome vs model self-claim (False-Positive Completion audit)
+    if isinstance(meta.get("model_claimed_success"), bool):
+        model_claimed_success = bool(meta["model_claimed_success"])
+    else:
+        model_claimed_success = bool(sm_audit.get("agent_claimed_completed", False))
+
+    # For real hardware runs, claiming success while failing overall_pass is a false-positive completion;
+    # for simulation runs, compare against logic_pass so sim verification still measures logic FP honestly.
+    effective_truth_pass = overall_pass if mode == "real_device" else logic_pass
+    false_positive_completion = bool(model_claimed_success and not effective_truth_pass)
+
+    # Latency & fault recovery telemetry
+    raw_e2e = meta.get("end_to_end_latency_ms")
+    end_to_end_latency_ms = (
+        round(float(raw_e2e), 1)
+        if raw_e2e is not None and float(raw_e2e) > 0
+        else round(float(sm_audit.get("event_span_ms", 0.0)), 1)
+    )
+    inf_p50_raw = meta.get("inference_latency_ms_p50")
+    inf_p95_raw = meta.get("inference_latency_ms_p95")
+    inference_latency_ms_p50 = round(float(inf_p50_raw), 1) if inf_p50_raw is not None else None
+    inference_latency_ms_p95 = round(float(inf_p95_raw), 1) if inf_p95_raw is not None else None
+
+    had_fault = bool(
+        int(sm_audit.get("fault_events_count", 0)) > 0
+        or int(framing.get("occlusion_events", 0)) > 0
+    )
+    fault_recovered = bool(
+        had_fault
+        and effective_truth_pass
+        and (
+            int(sm_audit.get("recovered_fault_count", 0)) > 0
+            or int(framing.get("occlusion_events", 0)) > 0
+        )
+    )
 
     return {
         "task_id": task_id,
@@ -107,10 +165,22 @@ def evaluate_run_payload(
         "strategy": strategy,
         "product_box_id": product_box,
         "execution_mode": mode,
+        "capture_source": capture_source,
         "compute_device": compute_device,
+        "compute_device_model": compute_device_model,
+        "actuator_type": actuator_type,
+        "comm_link": comm_link,
         "manual_intervention": manual_intervention or manual_edit_or_hold,
         "run_dir": run_dir or "",
         "overall_pass": overall_pass,
+        "logic_pass": logic_pass,
+        "model_claimed_success": model_claimed_success,
+        "false_positive_completion": false_positive_completion,
+        "had_fault": had_fault,
+        "fault_recovered": fault_recovered,
+        "end_to_end_latency_ms": end_to_end_latency_ms,
+        "inference_latency_ms_p50": inference_latency_ms_p50,
+        "inference_latency_ms_p95": inference_latency_ms_p95,
         "checks": checks_summary,
         "disqualifiers": disqualifiers,
         "issues": all_issues,
@@ -214,6 +284,7 @@ def evaluate_blind_test_suite(
 
         if extra_flags:
             r["overall_pass"] = False
+            r["false_positive_completion"] = bool(r.get("model_claimed_success", False))
             r["disqualifiers"] = list(r.get("disqualifiers", [])) + extra_flags
             r["issues"] = list(r.get("issues", [])) + extra_flags
             replay_flags.extend([f"[Round {round_no} / {tid}] {m}" for m in extra_flags])
@@ -228,6 +299,17 @@ def evaluate_blind_test_suite(
 
     raw_denominator = len(audited_rounds)
     pass_rate = (pass_count / raw_denominator) if raw_denominator > 0 else 0.0
+    fp_count = sum(1 for r in audited_rounds if r.get("false_positive_completion"))
+    fault_exposed = sum(1 for r in audited_rounds if r.get("had_fault"))
+    fault_recovered = sum(1 for r in audited_rounds if r.get("fault_recovered"))
+    latencies = [
+        float(r.get("end_to_end_latency_ms", 0.0))
+        for r in audited_rounds
+        if float(r.get("end_to_end_latency_ms", 0.0)) > 0
+    ]
+    real_count = sum(1 for r in audited_rounds if r.get("execution_mode", "real_device") == "real_device")
+    sim_count = raw_denominator - real_count
+
     suite_passed = (
         raw_denominator >= th.blind_test_total_rounds
         and pass_count >= th.blind_test_min_passes
@@ -242,6 +324,21 @@ def evaluate_blind_test_suite(
         "fail_count": raw_denominator - pass_count,
         "manual_intervention_count": intervention_count,
         "pass_rate": round(pass_rate, 4),
+        "false_positive_count": fp_count,
+        "false_positive_rate": round(fp_count / raw_denominator, 4) if raw_denominator else 0.0,
+        "fault_exposed_count": fault_exposed,
+        "fault_recovered_count": fault_recovered,
+        "recovery_rate": round(fault_recovered / fault_exposed, 4) if fault_exposed else None,
+        "latency_ms": {
+            "p50": _percentile(latencies, 50.0),
+            "p95": _percentile(latencies, 95.0),
+            "p99": _percentile(latencies, 99.0),
+            "mean": round(sum(latencies) / len(latencies), 1) if latencies else 0.0,
+        },
+        "execution_mode_breakdown": {
+            "real_device": real_count,
+            "simulation": sim_count,
+        },
         "anti_replay_clean": len(replay_flags) == 0,
         "replay_violations": replay_flags,
         "suite_passed": suite_passed,

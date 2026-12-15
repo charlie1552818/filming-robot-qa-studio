@@ -58,9 +58,13 @@ export interface StateMachineViolation {
 export interface StateMachineReport {
   route: string;
   event_count: number;
+  event_span_ms?: number;
   move_requests: number;
   record_starts: number;
   target_lost_count: number;
+  fault_events_count?: number;
+  recovered_fault_count?: number;
+  agent_claimed_completed?: boolean;
   final_state: string;
   checks: Record<string, boolean>;
   violations: StateMachineViolation[];
@@ -120,10 +124,22 @@ export interface RunReport {
   strategy: string;
   product_box_id: string;
   execution_mode: string;
+  capture_source?: string;
   compute_device: string;
+  compute_device_model?: string;
+  actuator_type?: string;
+  comm_link?: string;
   manual_intervention: boolean;
   run_dir: string;
   overall_pass: boolean;
+  logic_pass?: boolean;
+  model_claimed_success?: boolean;
+  false_positive_completion?: boolean;
+  had_fault?: boolean;
+  fault_recovered?: boolean;
+  end_to_end_latency_ms?: number;
+  inference_latency_ms_p50?: number | null;
+  inference_latency_ms_p95?: number | null;
   checks: Record<string, boolean>;
   disqualifiers: string[];
   issues: string[];
@@ -135,6 +151,13 @@ export interface RunReport {
   round_index?: number;
 }
 
+export interface LatencySummary {
+  p50: number;
+  p95: number;
+  p99: number;
+  mean: number;
+}
+
 export interface BlindSuiteReport {
   raw_denominator: number;
   required_rounds: number;
@@ -143,35 +166,80 @@ export interface BlindSuiteReport {
   fail_count: number;
   manual_intervention_count: number;
   pass_rate: number;
+  false_positive_count?: number;
+  false_positive_rate?: number;
+  fault_exposed_count?: number;
+  fault_recovered_count?: number;
+  recovery_rate?: number | null;
+  latency_ms?: LatencySummary;
+  execution_mode_breakdown?: {
+    real_device: number;
+    simulation: number;
+  };
   anti_replay_clean: boolean;
   replay_violations: string[];
   suite_passed: boolean;
   rounds: RunReport[];
 }
 
-export interface StrategySummary {
-  strategy: string;
+export interface FailedRunDigest {
+  task_id: string;
+  product_box_id: string;
+  execution_mode?: string;
+  capture_source?: string;
+  false_positive_completion?: boolean;
+  issues: string[];
+}
+
+export interface BenchmarkBucketSummary {
+  key?: string;
   label: string;
   raw_denominator: number;
   pass_count: number;
   fail_count: number;
   pass_rate: number;
   manual_interventions: number;
+  false_positive_count?: number;
+  false_positive_rate?: number;
+  fault_exposed_count?: number;
+  fault_recovered_count?: number;
+  recovery_rate?: number | null;
   mean_center_hit_rate: number;
   mean_front_readable_sec: number;
   mean_side_readable_sec: number;
   mean_rms_jitter_norm: number;
+  mean_sharpness?: number;
   total_id_switches: number;
-  failed_runs: Array<{
-    task_id: string;
-    product_box_id: string;
-    issues: string[];
-  }>;
+  latency_p50_ms?: number;
+  latency_p95_ms?: number;
+  latency_p99_ms?: number;
+  mean_inf_p95_ms?: number | null;
+  failed_runs: FailedRunDigest[];
+}
+
+export interface StrategySummary extends BenchmarkBucketSummary {
+  strategy: string;
+  acceptance_eligible?: boolean;
+}
+
+export interface CaptureSourceSummary extends BenchmarkBucketSummary {
+  capture_source: string;
+}
+
+export interface ExecutionModeSummary extends BenchmarkBucketSummary {
+  execution_mode: string;
+  logic_pass_count?: number;
+  logic_pass_rate?: number;
 }
 
 export interface ComparisonReport {
   total_runs_audited: number;
+  real_runs_count?: number;
+  simulation_runs_count?: number;
   strategies: StrategySummary[];
+  capture_sources?: CaptureSourceSummary[];
+  execution_modes?: ExecutionModeSummary[];
+  simulation_strategies?: StrategySummary[];
 }
 
 export interface StudioDataset {

@@ -1,6 +1,85 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "task_id_pattern": "YYYYMMDD_ROUTE_RUNXXX (e.g. 20261220_B_RUN001)",
+  "run_meta_schema": {
+    "required_fields": [
+      {
+        "name": "task_id",
+        "type": "string",
+        "desc": "Unique run identifier (YYYYMMDD_ROUTE_RUNXXX)"
+      },
+      {
+        "name": "route",
+        "type": "enum(desktop_B|mobile_A|lowcost_C)",
+        "desc": "Hardware architecture route"
+      },
+      {
+        "name": "strategy",
+        "type": "enum(fixed_script|visual_tracking|candidate_planning|hierarchical_vlm_agent|local_policy)",
+        "desc": "Control & planning strategy under benchmark"
+      },
+      {
+        "name": "product_box_id",
+        "type": "string",
+        "desc": "PUBLIC-SAMPLE-* or BLIND-SEALED-* identifier"
+      },
+      {
+        "name": "execution_mode",
+        "type": "enum(real_device|simulation)",
+        "desc": "Strict real hardware vs simulation isolation tag"
+      },
+      {
+        "name": "capture_source",
+        "type": "enum(smartphone_camera|industrial_camera|sim_camera)",
+        "desc": "Capture sensor type for mobile vs industrial camera comparison"
+      },
+      {
+        "name": "compute_device",
+        "type": "enum(qualcomm_mobile|edge_box|desktop_pc)",
+        "desc": "Edge inference host (desktop_pc cannot substitute for mobile on-device acceptance)"
+      },
+      {
+        "name": "compute_device_model",
+        "type": "string",
+        "desc": "Chipset / RAM profile (e.g. Snapdragon 888 8+128)"
+      },
+      {
+        "name": "actuator_type",
+        "type": "enum(desktop_2dof_gimbal|desktop_6dof_arm|mobile_chassis_arm|sim_arm)",
+        "desc": "Motion actuator platform"
+      },
+      {
+        "name": "comm_link",
+        "type": "enum(wifi_http_udp|usb_serial|wifi_and_serial|sim_bus)",
+        "desc": "Inter-device transport protocol"
+      },
+      {
+        "name": "manual_intervention",
+        "type": "bool",
+        "desc": "Whether any human intervention / retaking / holding occurred"
+      },
+      {
+        "name": "digital_zoom_ratio",
+        "type": "float",
+        "desc": "Digital zoom/crop ratio (must be <= 1.15x)"
+      },
+      {
+        "name": "model_claimed_success",
+        "type": "bool",
+        "desc": "Whether the agent/model self-reported completion (used to audit false-positive completions)"
+      },
+      {
+        "name": "end_to_end_latency_ms",
+        "type": "float",
+        "desc": "End-to-end task completion latency in ms (auto-derived from agent_events if omitted)"
+      },
+      {
+        "name": "inference_latency_ms_p95",
+        "type": "float",
+        "desc": "On-device perception P95 frame inference latency in ms"
+      }
+    ]
+  },
   "directory_layout": {
     "required_files": [
       "run_meta.json",
@@ -105,6 +184,7 @@
     "valid_actions": [
       "move_to_viewpoint",
       "verify_composition",
+      "verify_outcome",
       "record_clip",
       "stop_record",
       "fetch_clip",
@@ -116,14 +196,18 @@
       "accepted",
       "arrived",
       "composition_ready",
+      "verified_pass",
+      "verified_fail",
       "recording",
       "stopped",
       "completed",
       "rejected",
       "timeout",
+      "serial_timeout",
       "pending_confirm",
       "permission_denied",
       "disconnected",
+      "reconnected",
       "target_lost",
       "failed"
     ]

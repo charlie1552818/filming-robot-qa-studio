@@ -12,7 +12,31 @@
     "meta": {}
   },
   {
-    "timestamp_sec": 12.5,
+    "timestamp_sec": 4.8,
+    "action": "verify_composition",
+    "state": "target_lost",
+    "meta": {
+      "policy": "wait_recover"
+    }
+  },
+  {
+    "timestamp_sec": 5.6,
+    "action": "verify_composition",
+    "state": "composition_ready",
+    "meta": {
+      "recovered": true
+    }
+  },
+  {
+    "timestamp_sec": 14.3,
+    "action": "verify_outcome",
+    "state": "verified_pass",
+    "meta": {
+      "independent_verifier": true
+    }
+  },
+  {
+    "timestamp_sec": 14.9,
     "action": "edit_clip",
     "state": "completed",
     "meta": {}

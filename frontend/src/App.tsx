@@ -31,7 +31,7 @@ const NAV_ITEMS: Array<{
   { id: 'spec', label: 'W1 规范契约', shortLabel: '规范', icon: FileCode2 },
   { id: 'evaluator', label: 'W2 自动评测', shortLabel: '评测', icon: CheckCircle2 },
   { id: 'faults', label: 'W2 故障审计', shortLabel: '故障', icon: ShieldAlert },
-  { id: 'compare', label: 'W3 三方案对照', shortLabel: '对照', icon: BarChart3 },
+  { id: 'compare', label: 'W3 多维对照', shortLabel: '对照', icon: BarChart3 },
   { id: 'blindtest', label: 'W4 换盒盲测', shortLabel: '盲测', icon: ShieldCheck },
 ];
 
@@ -123,7 +123,7 @@ export default function App() {
               <Activity size={18} />
             </span>
             <span className="brand__name">Filming Robot QA Studio</span>
-            <span className="brand__tag">V1.0</span>
+            <span className="brand__tag">V1.1</span>
           </a>
 
           <nav className="primary-tabs" aria-label="主工作台视图">

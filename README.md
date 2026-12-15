@@ -4,11 +4,11 @@
 
 - **在线前端工作台 (GitHub Pages)**：`https://charlie1552818.github.io/filming-robot-qa-studio/`
   - 总览与底线：`?view=overview`
-  - W1 验收规范与团队数据契约：`?view=spec`
-  - W2 单轮自动评测（轨迹/清晰度/探针/溯源）：`?view=evaluator`
-  - W2 故障注入矩阵与 Agent 状态机交互审计：`?view=faults`
-  - W3 三方案同样本对照（固定脚本 / 视觉跟拍 / 候选规划）：`?view=compare`
-  - W4 换盒盲测控制台 & 5× 反重放演练：`?view=blindtest`
+  - W1 验收规范与团队数据契约（Schema v1.1 + 硬件拓扑基线）：`?view=spec`
+  - W2 单轮自动评测（轨迹/清晰度/探针/溯源/误报拦截/时延遥测）：`?view=evaluator`
+  - W2 10 类故障注入矩阵与 Agent 状态机交互审计（含 `FLT-09` 误报完成 & `FLT-10` 串口/UDP 超时）：`?view=faults`
+  - W3 多维对照实验（策略对照 / 手机摄影 vs 工业摄像头 / 实机与仿真严格隔离）：`?view=compare`
+  - W4 换盒盲测控制台 & 5× 反重放演练（含误报完成率与 P50/P95/P99 时延报告导出）：`?view=blindtest`
 
 ---
 
@@ -18,10 +18,10 @@
 仅依赖 Python 3.10+ 标准库 + `numpy` + `Pillow` + `ffmpeg/ffprobe`（无需重型 Web 框架）：
 - **真实视频解码与质量指标 (`video_metrics.py`)**：调用 `ffprobe` 校验 MP4 可解码性、时长（10–20s）、分辨率与编码，调用 `ffmpeg` 抽帧并用 NumPy 计算中央 ROI 二维离散拉普拉斯方差清晰度，以及文件级 `SHA-256` 与视觉帧指纹。
 - **构图与可读性验收 (`framing_eval.py`)**：计算可见帧中目标中心落入中央 `60% × 60%` 区域（`x ∈ [0.20W, 0.80W], y ∈ [0.20H, 0.80H]`）的命中率（合格线 `≥ 80%`），自动提取正面商标（`front_logo`）与右侧纹理（`right_texture`）的最长连续可读段（合格线各 `≥ 2.0s`），统计 RMS 抖动、遮挡次数与 `track_id` 跳变。
-- **Agent 状态机与故障审计 (`state_machine_audit.py`)**：硬性审计桌面版 `composition_ready`（禁止伪造底盘 `arrived`）、移动版 `accepted → arrived → record_clip`（仅 `accepted` 不得开录）、移动超时进 `pending_confirm` 阻断录制、机位无效拒绝、拍摄端权限拒绝/断连阻断伪成功。
+- **Agent 状态机与故障审计 (`state_machine_audit.py`)**：硬性审计桌面版 `composition_ready`（禁止伪造底盘 `arrived`）、移动版 `accepted → arrived → record_clip`（仅 `accepted` 不得开录）、移动/串口/UDP 超时（`timeout` / `serial_timeout`）进 `pending_confirm` 阻断录制、机位无效拒绝、拍摄端权限拒绝/断连阻断伪成功，以及独立结果核验（`verify_outcome`）与**误报完成（False-Positive Completion）**拦截。
 - **剪辑清单原片溯源 (`manifest_audit.py`)**：校验 `task_id`、`source_task_id` 匹配（拦截历史旧片补位）、原片可解码性及先正面后右侧顺序。
-- **5 轮换盒盲测与反重放 (`evaluator.py`)**：严格维护原始分母，人工干预/补拍自动判废，跨轮检测重复目录、重复 `task_id`、相同 `SHA-256` 与视觉帧指纹（直接拦截“同片播 5 遍冒充 5 次独立成功”）。
-- **三方案同样本对照 (`comparison.py`)**：同口径对比 `fixed_script`、`visual_tracking`、`candidate_planning` 并全量保留失败记录。
+- **5 轮换盒盲测与反重放 (`evaluator.py`)**：严格维护原始分母，人工干预/补拍自动判废，跨轮检测重复目录、重复 `task_id`、相同 `SHA-256` 与视觉帧指纹（直接拦截“同片播 5 遍冒充 5 次独立成功”），并统计**误报完成率、失败恢复率、端到端时延 P50/P95/P99**。
+- **多维对照引擎 (`comparison.py`)**：严格分离真实硬件（`real_device`）与虚拟仿真（`simulation`），支持同口径对比策略方案（`fixed_script` / `visual_tracking` / `candidate_planning` / `hierarchical_vlm_agent` / `local_policy`）以及**手机摄影 (`smartphone_camera`) vs 工业摄像头 (`industrial_camera`)**。
 - **内置 REST API & 静态前端托管 (`server.py` / `cli.py`)**：提供 `/api/health`、`/api/specs`、`/api/runs`、`/api/evaluate/run`、`/api/evaluate/faults`、`/api/evaluate/blind`、`/api/compare`、`/api/demo/generate`。
 
 ### 2. Specimen Warm-Paper 前端工作台 (`frontend/`)

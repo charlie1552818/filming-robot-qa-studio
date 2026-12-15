@@ -58,10 +58,21 @@ export function BlindTestView({ dataset, onToast }: Props) {
       strategy: 'visual_tracking',
       product_box_id: boxId.trim() || `BLIND-LIVE-${idx}`,
       execution_mode: 'real_device',
+      capture_source: 'smartphone_camera',
       compute_device: 'qualcomm_mobile',
+      compute_device_model: 'Snapdragon 888 (8+128)',
+      actuator_type: 'desktop_2dof_gimbal',
+      comm_link: 'wifi_http_udp',
       manual_intervention: manualFlag,
       run_dir: `live_runs/${tid}`,
       overall_pass: pass,
+      logic_pass: pass,
+      model_claimed_success: true,
+      false_positive_completion: !pass,
+      had_fault: false,
+      fault_recovered: false,
+      end_to_end_latency_ms: 15100,
+      inference_latency_ms_p95: 30.2,
       checks: {
         real_hardware: true,
         on_device_edge: true,
@@ -135,14 +146,17 @@ export function BlindTestView({ dataset, onToast }: Props) {
       `- **原始分母（总尝试次数）**：${suite.raw_denominator}`,
       `- **独立成功次数**：${suite.pass_count}（要求 ≥ ${suite.required_passes}/${suite.required_rounds}）`,
       `- **失败次数**：${suite.fail_count}`,
+      `- **误报完成率 (FP Rate)**：${((suite.false_positive_rate ?? 0) * 100).toFixed(1)}%（${suite.false_positive_count ?? 0}/${suite.raw_denominator}）`,
+      `- **故障恢复率**：${suite.fault_exposed_count ? `${((suite.recovery_rate ?? 0) * 100).toFixed(0)}% (${suite.fault_recovered_count ?? 0}/${suite.fault_exposed_count})` : '本轮无故障触发'}`,
+      `- **端到端时延 (P50 / P95 / P99)**：${((suite.latency_ms?.p50 ?? 0) / 1000).toFixed(2)}s / ${((suite.latency_ms?.p95 ?? 0) / 1000).toFixed(2)}s / ${((suite.latency_ms?.p99 ?? 0) / 1000).toFixed(2)}s`,
       `- **人工干预次数**：${suite.manual_intervention_count}`,
       `- **反重放哈希审计**：${suite.anti_replay_clean ? '清洁无重复' : `发现 ${suite.replay_violations.length} 条重放违规`}`,
       ``,
       `## 逐轮原始明细`,
-      `| 轮次 | task_id | 商品盒编号 | 中心区命中率 | 正面清晰 | 右侧清晰 | 人工干预 | 判定 | SHA-256 (前12位) | 未通过项 |`,
-      `|---:|---|---|---:|---:|---:|---|---|---|---|`,
+      `| 轮次 | task_id | 商品盒编号 | 采集源 | 中心区命中率 | 正面清晰 | 右侧清晰 | 端到端时延 | 误报完成 | 人工干预 | 判定 | SHA-256 (前12位) | 未通过项 |`,
+      `|---:|---|---|---|---:|---:|---:|---:|---|---|---|---|---|`,
       ...suite.rounds.map((r, i) =>
-        `| ${i + 1} | ${r.task_id} | ${r.product_box_id} | ${(r.framing.center_hit_rate * 100).toFixed(1)}% | ${r.framing.front_readable_sec.toFixed(2)}s | ${r.framing.side_readable_sec.toFixed(2)}s | ${r.manual_intervention ? '是' : '否'} | ${r.overall_pass ? 'PASS' : 'FAIL'} | ${(r.video_probe?.sha256 || '').slice(0, 12)} | ${r.issues.join('; ') || '无'} |`,
+        `| ${i + 1} | ${r.task_id} | ${r.product_box_id} | ${r.capture_source || 'smartphone_camera'} | ${(r.framing.center_hit_rate * 100).toFixed(1)}% | ${r.framing.front_readable_sec.toFixed(2)}s | ${r.framing.side_readable_sec.toFixed(2)}s | ${((r.end_to_end_latency_ms ?? 0) / 1000).toFixed(2)}s | ${r.false_positive_completion ? '是(FP)' : '否'} | ${r.manual_intervention ? '是' : '否'} | ${r.overall_pass ? 'PASS' : 'FAIL'} | ${(r.video_probe?.sha256 || '').slice(0, 12)} | ${r.issues.join('; ') || '无'} |`,
       ),
       ``,
       `## 异常与未交付补交单模板（若存在未通过项）`,
@@ -247,6 +261,37 @@ export function BlindTestView({ dataset, onToast }: Props) {
         </div>
       </div>
 
+      {/* Secondary Telemetry Bar: FP Rate, Recovery Rate, P50/P95/P99 Latency */}
+      <div className="card--subtle" style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'center', fontSize: 13.5 }}>
+        <span>
+          <strong>误报完成率 (FP)：</strong>
+          <span className={`badge num ${(suite.false_positive_rate ?? 0) === 0 ? 'badge--ok' : 'badge--err'}`}>
+            {((suite.false_positive_rate ?? 0) * 100).toFixed(1)}% ({suite.false_positive_count ?? 0}/{suite.raw_denominator})
+          </span>
+        </span>
+        <span>
+          <strong>故障恢复率：</strong>
+          <span className="mono num">
+            {suite.fault_exposed_count
+              ? `${((suite.recovery_rate ?? 0) * 100).toFixed(0)}% (${suite.fault_recovered_count ?? 0}/${suite.fault_exposed_count})`
+              : '无故障触发'}
+          </span>
+        </span>
+        <span className="num">
+          <strong>端到端时延 P50 / P95 / P99：</strong>
+          <code className="mono">
+            {((suite.latency_ms?.p50 ?? 0) / 1000).toFixed(2)}s / {((suite.latency_ms?.p95 ?? 0) / 1000).toFixed(2)}s /{' '}
+            {((suite.latency_ms?.p99 ?? 0) / 1000).toFixed(2)}s
+          </code>
+        </span>
+        <span>
+          <strong>实机校验：</strong>
+          <span className="mono">
+            实机 {suite.execution_mode_breakdown?.real_device ?? suite.raw_denominator} · 仿真 {suite.execution_mode_breakdown?.simulation ?? 0}
+          </span>
+        </span>
+      </div>
+
       {/* 5-Round Table */}
       <div className="card">
         <div className="card__header">
@@ -263,9 +308,10 @@ export function BlindTestView({ dataset, onToast }: Props) {
               <tr>
                 <th>轮次</th>
                 <th>task_id / 目录</th>
-                <th>盲测盒</th>
+                <th>盲测盒 / 采集源</th>
                 <th>中心区命中</th>
                 <th>正面 / 右侧清晰</th>
+                <th>时延</th>
                 <th>SHA-256 (前12位)</th>
                 <th>判定</th>
                 <th>未通过项 / 拦截证据</th>
@@ -279,16 +325,29 @@ export function BlindTestView({ dataset, onToast }: Props) {
                     <div className="mono" style={{ fontWeight: 600, fontSize: 12.5 }}>{r.task_id}</div>
                     <div className="mono" style={{ fontSize: 11.5, color: 'var(--color-text-3)' }}>{r.run_dir}</div>
                   </td>
-                  <td className="mono">{r.product_box_id}</td>
+                  <td>
+                    <div className="mono">{r.product_box_id}</div>
+                    <span className="badge" style={{ marginTop: 3, fontSize: 10.5 }}>
+                      {r.capture_source === 'industrial_camera' ? '工业摄像头' : '手机摄影'}
+                    </span>
+                  </td>
                   <td className="mono num">{(r.framing.center_hit_rate * 100).toFixed(1)}%</td>
                   <td className="mono num">
                     {r.framing.front_readable_sec.toFixed(1)}s / {r.framing.side_readable_sec.toFixed(1)}s
                   </td>
+                  <td className="mono num">
+                    {r.end_to_end_latency_ms ? `${(r.end_to_end_latency_ms / 1000).toFixed(1)}s` : '—'}
+                  </td>
                   <td className="mono" style={{ fontSize: 12 }}>{(r.video_probe?.sha256 || '—').slice(0, 12)}</td>
                   <td>
-                    <span className={`badge ${r.overall_pass ? 'badge--ok' : 'badge--err'}`}>
-                      {r.overall_pass ? 'PASS' : 'FAIL'}
-                    </span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
+                      <span className={`badge ${r.overall_pass ? 'badge--ok' : 'badge--err'}`}>
+                        {r.overall_pass ? 'PASS' : 'FAIL'}
+                      </span>
+                      {r.false_positive_completion && (
+                        <span className="badge badge--err" style={{ fontSize: 10 }}>误报 (FP)</span>
+                      )}
+                    </div>
                   </td>
                   <td style={{ fontSize: 12.5, color: r.issues.length ? 'var(--color-error)' : 'var(--color-success)' }}>
                     {r.issues.length ? r.issues.join('；') : '全部 10 项达标'}
