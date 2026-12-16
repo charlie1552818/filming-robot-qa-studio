@@ -52,6 +52,10 @@ function inferCategory(path: string): string {
   return 'docs';
 }
 
+function encodeRepoPath(p: string): string {
+  return p.split('/').map(encodeURIComponent).join('/');
+}
+
 function formatIsoTime(iso: string): string {
   if (!iso) return '—';
   const d = new Date(iso);
@@ -71,7 +75,7 @@ export function PlannerForksView({ onToast }: Props) {
   const [syncMeta, setSyncMeta] = useState<
     Record<string, { status: 'snapshot' | 'syncing' | 'live' | 'updated'; note: string; syncedAt?: string }>
   >({});
-  const [activeRepoId, setActiveRepoId] = useState<string>('gpt4v');
+  const [activeRepoId, setActiveRepoId] = useState<string>('redmi_exp');
   const [selectedPath, setSelectedPath] = useState<string>('README.md');
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -200,8 +204,8 @@ export function PlannerForksView({ onToast }: Props) {
                 patch: gf.patch || prev?.patch || '',
                 blob_url:
                   gf.blob_url ||
-                  `https://github.com/${repoSnap.owner}/${repoSnap.repo}/blob/${latestSha}/${gf.filename}`,
-                raw_url: `https://raw.githubusercontent.com/${repoSnap.owner}/${repoSnap.repo}/${latestSha}/${gf.filename}`,
+                  `https://github.com/${repoSnap.owner}/${repoSnap.repo}/blob/${latestSha}/${encodeRepoPath(gf.filename)}`,
+                raw_url: `https://raw.githubusercontent.com/${repoSnap.owner}/${repoSnap.repo}/${latestSha}/${encodeRepoPath(gf.filename)}`,
               };
             });
             const catRank: Record<string, number> = { docs: 0, prompt: 1, python: 2, output_test: 3 };
@@ -348,7 +352,7 @@ export function PlannerForksView({ onToast }: Props) {
     if (!activeRepo || !selectedFile) return;
     setLoadingFile(true);
     try {
-      const url = `https://raw.githubusercontent.com/${activeRepo.owner}/${activeRepo.repo}/${activeRepo.branch}/${selectedFile.path}?t=${Date.now()}`;
+      const url = `https://raw.githubusercontent.com/${activeRepo.owner}/${activeRepo.repo}/${activeRepo.branch}/${encodeRepoPath(selectedFile.path)}?t=${Date.now()}`;
       const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const text = await res.text();
@@ -386,10 +390,10 @@ export function PlannerForksView({ onToast }: Props) {
           <span className="page-header__eyebrow">
             W3 HIERARCHICAL VLM PLANNER · MICROSOFT FORKS LIVE READER &amp; AUDIT BRIDGE
           </span>
-          <h1>微软分层规划 Fork 改造 · 全文阅读与 GitHub 实时更新</h1>
+          <h1>REDMI EXP 端侧多模型实测 &amp; 微软分层规划 Fork 实时同步阅读</h1>
           <p className="page-header__sub">
-            已将微软 <code>GPT4Vision-Robot-Manipulation-Prompts</code> 与{' '}
-            <code>ChatGPT-Robot-Manipulation-Prompts</code> Fork 至 <code>charlie1552818</code> 并完成拍片机器人 Schema v1.1.0 闭环改造。本页支持直连 GitHub 实时拉取最新提交、在线阅读全部改动文件全文与微软原版 Diff，并一键核验编译产出的状态机日志。
+            同步收录陈汉理（<code>charlie1552818</code>）推送至 <code>ws643/demo1_using_redmi_k40_pro</code> 的{' '}
+            <code>REDMI EXP</code> 端侧真机实验目录，以及改造后的微软 <code>GPT4Vision</code> / <code>ChatGPT</code> 双规划仓库。支持直连 GitHub 实时拉取最新提交、全文/Diff 在线阅读与状态机闭环核验。
           </p>
         </div>
         <div className="page-header__meta">
@@ -408,7 +412,7 @@ export function PlannerForksView({ onToast }: Props) {
 
       {/* Repo Switcher Cards */}
       {bundle && (
-        <div className="grid grid--2">
+        <div className="grid grid--3">
           {bundle.repos.map((snap) => {
             const repo = liveRepos[snap.id] || snap;
             const meta = syncMeta[snap.id];
@@ -728,7 +732,7 @@ export function PlannerForksView({ onToast }: Props) {
           <div className="card__header">
             <span className="card__title">
               <Smartphone size={18} />
-              Redmi Note 14 Pro+（骁龙 7s Gen 3 · SM7635）真机实测与 7 模型全场景对比证据
+              REDMI EXP（测试人：陈汉理）· Redmi Note 14 Pro+ 真机 vs K40 Pro 基线 8 方案对比证据
             </span>
             <span className="badge badge--ok mono">
               ADB 已核验 · serial={(edgeBench.redmi_device_evidence as Record<string, unknown>)?.serial as string} · 温升{' '}

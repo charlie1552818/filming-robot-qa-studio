@@ -219,11 +219,11 @@ python -m backend.cli serve --port 8765`}</pre>
 
         <button type="button" className="card" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => onNavigate('planner')}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <span className="card__title"><GitFork size={17} /> W3 微软 Fork 规划改造 &amp; 源码实时阅读</span>
+            <span className="card__title"><GitFork size={17} /> REDMI EXP 多模型实测 &amp; 微软 Fork 同步</span>
             <ArrowRight size={16} />
           </div>
           <p style={{ fontSize: 13.5, color: 'var(--color-text-2)' }}>
-            在线阅读已推送至 charlie1552818 的微软 GPT-4V / ChatGPT 改造版全量源码、Diff 与 GitHub 最新提交，并一键核验编译产出的状态机日志。
+            在线阅读推送至 ws643/demo1_using_redmi_k40_pro 的 REDMI EXP 实验报告（陈汉理真机 8 方案对比 + 126s 防卡死证据 + 双向 API）及微软双 Fork 最新提交。
           </p>
         </button>
 

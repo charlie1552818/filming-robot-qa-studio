@@ -13,6 +13,7 @@ import os
 import subprocess
 from datetime import datetime, timezone
 from typing import Any, Dict, List
+from urllib.parse import quote
 
 
 STUDIO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +21,17 @@ PARENT_ROOT = os.path.dirname(STUDIO_ROOT)
 OUT_PATH = os.path.join(STUDIO_ROOT, "frontend", "public", "microsoft-forks-bundle.json")
 
 FORK_CONFIGS = [
+    {
+        "id": "redmi_exp",
+        "owner": "ws643",
+        "repo": "demo1_using_redmi_k40_pro",
+        "upstream": "ws643/demo1_using_redmi_k40_pro (baseline bc4aac6)",
+        "upstream_base_sha": "bc4aac6",
+        "branch": "main",
+        "local_dir": os.path.join(PARENT_ROOT, "demo1_using_redmi_k40_pro"),
+        "title": "demo1_using_redmi_k40_pro / REDMI EXP · 陈汉理真机与 8 模型对比实验",
+        "tagline": "陈汉理 (charlie1552818) 在 Redmi Note 14 Pro+ (骁龙 7s Gen 3) 真机与 K40 Pro 基线上完成的 8 方案横评、126s 防卡死压测、VitTrack 适配器与双向命令 API。",
+    },
     {
         "id": "gpt4v",
         "owner": "charlie1552818",
@@ -47,7 +59,7 @@ FORK_CONFIGS = [
 
 def _run_git(cwd: str, args: List[str]) -> str:
     res = subprocess.run(
-        ["git", *args],
+        ["git", "-c", "core.quotepath=false", *args],
         cwd=cwd,
         capture_output=True,
         text=True,
@@ -128,6 +140,7 @@ def _inspect_fork(cfg: Dict[str, Any]) -> Dict[str, Any]:
             with open(full_path, "r", encoding="utf-8", errors="replace") as f:
                 content = f.read()
         patch = _run_git(cwd, ["diff", base_sha, head_sha, "--", rel_path])
+        enc_path = quote(rel_path, safe="/")
         files.append(
             {
                 "path": rel_path,
@@ -138,8 +151,8 @@ def _inspect_fork(cfg: Dict[str, Any]) -> Dict[str, Any]:
                 "size_bytes": len(content.encode("utf-8")),
                 "content": content,
                 "patch": patch,
-                "blob_url": f"https://github.com/{cfg['owner']}/{cfg['repo']}/blob/{head_sha}/{rel_path}",
-                "raw_url": f"https://raw.githubusercontent.com/{cfg['owner']}/{cfg['repo']}/{head_sha}/{rel_path}",
+                "blob_url": f"https://github.com/{cfg['owner']}/{cfg['repo']}/blob/{head_sha}/{enc_path}",
+                "raw_url": f"https://raw.githubusercontent.com/{cfg['owner']}/{cfg['repo']}/{head_sha}/{enc_path}",
             }
         )
 
@@ -156,7 +169,7 @@ def _inspect_fork(cfg: Dict[str, Any]) -> Dict[str, Any]:
         "title": cfg["title"],
         "tagline": cfg["tagline"],
         "repo_url": f"https://github.com/{cfg['owner']}/{cfg['repo']}",
-        "upstream_url": f"https://github.com/{cfg['upstream']}",
+        "upstream_url": f"https://github.com/{cfg['owner']}/{cfg['repo']}" if " " in cfg["upstream"] else f"https://github.com/{cfg['upstream']}",
         "compare_url": f"https://github.com/{cfg['owner']}/{cfg['repo']}/compare/{base_sha[:7]}...{head_sha[:7]}",
         "base_sha": base_sha,
         "head_sha": head_sha,
