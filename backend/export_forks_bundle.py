@@ -25,6 +25,7 @@ FORK_CONFIGS = [
         "owner": "charlie1552818",
         "repo": "GPT4Vision-Robot-Manipulation-Prompts",
         "upstream": "microsoft/GPT4Vision-Robot-Manipulation-Prompts",
+        "upstream_base_sha": "145259e",
         "branch": "main",
         "local_dir": os.path.join(PARENT_ROOT, "GPT4Vision-Robot-Manipulation-Prompts"),
         "title": "GPT4Vision-Robot-Manipulation-Prompts · 拍片机器人视觉分层规划版",
@@ -35,6 +36,7 @@ FORK_CONFIGS = [
         "owner": "charlie1552818",
         "repo": "ChatGPT-Robot-Manipulation-Prompts",
         "upstream": "microsoft/ChatGPT-Robot-Manipulation-Prompts",
+        "upstream_base_sha": "30535cd",
         "branch": "main",
         "local_dir": os.path.join(PARENT_ROOT, "ChatGPT-Robot-Manipulation-Prompts"),
         "title": "ChatGPT-Robot-Manipulation-Prompts · 长程多步自动核验闭环版",
@@ -70,7 +72,11 @@ def _categorize_path(path: str) -> str:
 def _inspect_fork(cfg: Dict[str, Any]) -> Dict[str, Any]:
     cwd = cfg["local_dir"]
     head_sha = _run_git(cwd, ["rev-parse", "HEAD"]).strip()
-    base_sha = _run_git(cwd, ["rev-parse", "HEAD~1"]).strip()
+    try:
+        base_sha = _run_git(cwd, ["rev-parse", cfg.get("upstream_base_sha") or "HEAD~1"]).strip()
+    except Exception:
+        roots = _run_git(cwd, ["rev-list", "--max-parents=0", "HEAD"]).strip().splitlines()
+        base_sha = roots[0].strip() if roots else _run_git(cwd, ["rev-parse", "HEAD~1"]).strip()
 
     log_raw = _run_git(
         cwd,

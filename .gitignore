@@ -11,7 +11,8 @@ frontend/node_modules/
 frontend/dist/
 frontend/.vite/
 
-# Large generated binary media (keep JSON summaries & tiny test fixtures only)
+# Large generated binary media & local ONNX cache (keep JSON summaries & tiny test fixtures only)
+models_cache/
 sample_runs/blind_test_rounds/**/*.mp4
 sample_runs/strategy_comparison/**/*.mp4
 

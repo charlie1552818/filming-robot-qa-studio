@@ -7,7 +7,7 @@ import mimetypes
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from .comparison import compare_strategies
 from .config import DEFAULT_THRESHOLDS
@@ -17,6 +17,7 @@ from .evaluator import (
     evaluate_run_directory,
     evaluate_run_payload,
 )
+from .external_bridge import ExternalCommandBridge
 from .schemas import FAULT_INJECTION_CATALOG, TEAM_DATA_CONTRACT
 from .state_machine_audit import audit_agent_events
 
@@ -46,6 +47,8 @@ def _sanitize_report(rep: Dict[str, Any], root: str) -> Dict[str, Any]:
 
 
 def make_handler(project_root: str, sample_root: str, static_dir: str):
+    bridge = ExternalCommandBridge()
+
     class QAHandler(BaseHTTPRequestHandler):
         def _send_cors(self) -> None:
             self.send_header("Access-Control-Allow-Origin", "*")
@@ -122,6 +125,34 @@ def make_handler(project_root: str, sample_root: str, static_dir: str):
                         self._send_json(200, json.load(f))
                 else:
                     self._send_json(404, {"error": "microsoft-forks-bundle.json not found"})
+                return
+
+            if path == "/api/edge-benchmark":
+                bench_path = os.path.join(sample_root, "edge_benchmark_evidence.json")
+                if os.path.isfile(bench_path):
+                    with open(bench_path, encoding="utf-8") as f:
+                        self._send_json(200, json.load(f))
+                else:
+                    self._send_json(404, {"error": "edge_benchmark_evidence.json not found"})
+                return
+
+            if path == "/api/external/telemetry":
+                qs = parse_qs(parsed.query)
+                inc_adb = qs.get("adb", ["0"])[0] in ("1", "true", "yes")
+                self._send_json(200, bridge.get_telemetry(include_adb=inc_adb))
+                return
+
+            if path == "/api/external/commands":
+                qs = parse_qs(parsed.query)
+                since = int(qs.get("since_seq", ["0"])[0])
+                unacked = qs.get("unacked_only", ["0"])[0] in ("1", "true", "yes")
+                self._send_json(200, {"ok": True, "commands": bridge.list_commands(since, unacked)})
+                return
+
+            if path == "/api/external/export":
+                qs = parse_qs(parsed.query)
+                fmt = qs.get("format", ["step_json"])[0]
+                self._send_json(200, bridge.export_dataset(fmt=fmt))
                 return
 
             # Static frontend fallback when frontend/dist exists
@@ -201,6 +232,20 @@ def make_handler(project_root: str, sample_root: str, static_dir: str):
                 if path == "/api/demo/generate":
                     out = generate_demo_suite(sample_root)
                     self._send_json(200, {"ok": True, "created": out})
+                    return
+
+                if path == "/api/external/command":
+                    self._send_json(200, bridge.receive_command(body))
+                    return
+
+                if path == "/api/external/ack":
+                    seq = int(body.get("seq", 0))
+                    st = str(body.get("device_status", "executed"))
+                    self._send_json(200, bridge.ack_command(seq=seq, device_status=st))
+                    return
+
+                if path == "/api/external/dispatch":
+                    self._send_json(200, bridge.dispatch_outbound(body))
                     return
 
                 self._send_json(404, {"error": f"Unknown endpoint: {path}"})
