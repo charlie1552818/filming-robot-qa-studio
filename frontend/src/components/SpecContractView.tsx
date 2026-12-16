@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Copy, Lock, Plus, ShieldCheck } from 'lucide-react';
 import {
+  EDGE_MODEL_BENCHMARKS,
   MANIFEST_CONTRACT_SNIPPET,
+  ONE_BY_ONE_STEP_SNIPPET,
+  RLDS_EPISODE_SNIPPET,
   TEAM_CONTRACT_SNIPPET,
   TRACKING_CSV_HEADER,
+  UDP_SERVO_STREAM_SNIPPET,
 } from '../data/studioData';
 
 interface SealedBoxEntry {
@@ -267,6 +271,81 @@ export function SpecContractView({ onToast }: Props) {
               虚拟仿真仅记入 <code className="mono">simulation</code> 独立分栏用于逻辑预演；模型自报完成但独立核验未通过一律计入<strong>误报完成率（FP Rate）</strong>。
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* Protocol Distinction & Real-Hardware Edge Vision Benchmark (v1.2 Sync) */}
+      <div className="card">
+        <div className="card__header">
+          <span className="card__title">⑤ 在线闭环协议（One-by-One Step）vs 30Hz 云台流 vs 离线 RLDS 数据集格式边界</span>
+          <span className="badge badge--ok">双向 HTTP REST :8790 + UDP :9876 已落地</span>
+        </div>
+        <p style={{ fontSize: 13.5, color: 'var(--color-text-2)', marginBottom: 12 }}>
+          <strong>One-by-One Step 与 RLDS 是两种完全不同用途的数据格式：</strong>运行期高层动作必须用 <strong>One-by-One Step 闭环请求—回执 JSON</strong>（前置条件不满足直接拒止），底层云台追拍走 <strong>30Hz 非阻塞 UDP 最新帧单行 JSON</strong>（容量=1 零队列积压），而 <strong>RLDS</strong> 仅在采集结束后旁路导出给模仿学习（ACT / SmolVLA）离线训练，绝不用作实时控制总线。
+        </p>
+        <div className="grid grid--3">
+          <div className="stack" style={{ gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong className="mono">1. 在线闭环：One-by-One Step</strong>
+              <button type="button" className="btn btn--sm" onClick={() => copyText(ONE_BY_ONE_STEP_SNIPPET, 'One-by-One Step 协议')}>
+                <Copy size={13} /> 复制
+              </button>
+            </div>
+            <pre className="code-block">{ONE_BY_ONE_STEP_SNIPPET}</pre>
+          </div>
+          <div className="stack" style={{ gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong className="mono">2. 在线 30Hz：UDP servo_delta</strong>
+              <button type="button" className="btn btn--sm" onClick={() => copyText(UDP_SERVO_STREAM_SNIPPET, 'UDP servo_delta 协议')}>
+                <Copy size={13} /> 复制
+              </button>
+            </div>
+            <pre className="code-block">{UDP_SERVO_STREAM_SNIPPET}</pre>
+          </div>
+          <div className="stack" style={{ gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong className="mono">3. 离线训练：RLDS JSONL</strong>
+              <button type="button" className="btn btn--sm" onClick={() => copyText(RLDS_EPISODE_SNIPPET, 'RLDS 离线样本格式')}>
+                <Copy size={13} /> 复制
+              </button>
+            </div>
+            <pre className="code-block">{RLDS_EPISODE_SNIPPET}</pre>
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card__header">
+          <span className="card__title">⑥ 高通手机 1280×720 真机实拍视觉模型选型证据表（S2 0.5Hz 异步语义 + S1 30Hz VitTrack）</span>
+          <span className="badge badge--gold">VitTrack 698 KB · 遮挡零误报</span>
+        </div>
+        <div className="table-wrap">
+          <table className="studio-table">
+            <thead>
+              <tr>
+                <th>候选视觉方案</th>
+                <th>权重体积</th>
+                <th>预训练数据集</th>
+                <th>包装盒紧致度 IoU</th>
+                <th>全遮挡误报率</th>
+                <th>真机 720p 单帧耗时</th>
+                <th>盲测工程结论</th>
+              </tr>
+            </thead>
+            <tbody>
+              {EDGE_MODEL_BENCHMARKS.map((row) => (
+                <tr key={row.model}>
+                  <td><strong>{row.model}</strong></td>
+                  <td className="mono">{row.weights}</td>
+                  <td>{row.dataset}</td>
+                  <td className="mono">{row.boxIou}</td>
+                  <td className="mono">{row.occlusionFp}</td>
+                  <td className="mono">{row.live720pLatency}</td>
+                  <td>{row.blindVerdict}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 

@@ -295,3 +295,97 @@ export const MANIFEST_CONTRACT_SNIPPET = `{
     }
   ]
 }`;
+
+export const ONE_BY_ONE_STEP_SNIPPET = `// POST http://127.0.0.1:8790/api/v1/command  (或 UDP :9876)
+// [请求] 在线闭环单步指令 (One-by-One Step Request)
+{
+  "cmd": "step_action",
+  "step_id": "STEP_02",
+  "action": "record_clip"
+}
+// [回执] 前置门控核验通过才放行 (Closed-Loop Receipt)
+{
+  "ok": true,
+  "step_id": "STEP_02",
+  "action": "record_clip",
+  "state": "recording"
+}`;
+
+export const UDP_SERVO_STREAM_SNIPPET = `// 30Hz 最新帧非阻塞 UDP 推送 (--udp-target ESP32_IP:9877)
+{
+  "schema": "filming_edge.servo.v1.1",
+  "msg_type": "servo_delta",
+  "seq": 100,
+  "phase": "front_logo",
+  "backend": "vittrack_onnx",
+  "visible": true,
+  "in_center": true,
+  "composition_ready": true,
+  "dx": -0.0102,
+  "dy": -0.0139,
+  "bbox": [18, 12, 1218, 694],
+  "confidence": 0.880,
+  "sharpness": 415.98,
+  "infer_ms": 14.49,
+  "cmd_pan_deg": 0.29,
+  "cmd_tilt_deg": 0.31
+}`;
+
+export const RLDS_EPISODE_SNIPPET = `// rlds_episode.jsonl — 离线模仿学习轨迹集格式 (非在线控制协议)
+{
+  "episode_id": "20261216_B_HANDHELD_LIVE",
+  "step_idx": 0,
+  "is_first": true,
+  "is_last": false,
+  "is_terminal": false,
+  "observation": {
+    "phase": "front_logo",
+    "visible": true,
+    "bbox_xywh": [18, 12, 1218, 694],
+    "dx_dy": [-0.0102, -0.0139],
+    "sharpness": 415.98,
+    "confidence": 0.880
+  },
+  "action": { "cmd_pan_deg": 0.29, "cmd_tilt_deg": 0.31, "recording": true },
+  "reward": 1.0,
+  "discount": 1.0
+}`;
+
+export const EDGE_MODEL_BENCHMARKS = [
+  {
+    model: '手工前景梯度初始化 + OpenCV NCC',
+    weights: '0 KB（无训练集）',
+    dataset: '无（纯图像灰度梯度与归一化互相关）',
+    boxIou: '0.179（框入 52.7% 背景）',
+    occlusionFp: '0.0%',
+    live720pLatency: '6.72 ms P50 (116.8 FPS)',
+    blindVerdict: '易吸附反光字母或背景接缝，移动易脱靶',
+  },
+  {
+    model: '封闭集检测器 YOLOv8n / NanoDet (默认权重)',
+    weights: '~3.5–6.2 MB',
+    dataset: 'MS-COCO 2017（固定 80 类，无包装盒类）',
+    boxIou: '漏检 / 误判为 book·tv',
+    occlusionFp: '—',
+    live720pLatency: '~25–42 ms P50',
+    blindVerdict: '盲测换未知商品盒极易失效，不可单独依赖',
+  },
+  {
+    model: '紧致框初始化 + NanoTrack v2 ONNX',
+    weights: '1.70 MB',
+    dataset: 'LaSOT + GOT-10k + TrackingNet + COCO',
+    boxIou: '0.582',
+    occlusionFp: '100.0%（遮挡期严重误报）',
+    live720pLatency: '11.10 ms P50 (90.1 FPS)',
+    blindVerdict: '全遮挡仍报 0.896 高分，易触发 FLT-09 抢录废片',
+  },
+  {
+    model: '外缘 CIE-Lab 紧致框 + VitTrack ONNX（推荐端侧 S1）',
+    weights: '698 KB',
+    dataset: 'LaSOT + GOT-10k (10,000+ 通用类) + TrackingNet + COCO',
+    boxIou: '0.575（离线）/ 0.714（配 0.5Hz S2）',
+    occlusionFp: '0.0%（遮挡立即降分至 0.12）',
+    live720pLatency: '14.49 ms P50 / 20.11 ms P95 (69.0 FPS)',
+    blindVerdict: '实机 1280×720 双拼色盲测盒合焦锁定率 97/97 (100%)',
+  },
+];

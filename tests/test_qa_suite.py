@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
+import socket
 import tempfile
 import unittest
+import urllib.request
+
+import numpy as np
 
 from backend.comparison import compare_strategies
 from backend.demo_generator import generate_demo_suite
@@ -16,6 +21,11 @@ from backend.evaluator import (
 )
 from backend.manifest_audit import audit_edit_manifest
 from backend.state_machine_audit import audit_agent_events
+from phone_edge.realtime_edge_api_pipeline import (
+    ExternalCommandAPIServer,
+    LatestFrameSlot,
+    RealtimeEdgeVisionPipeline,
+)
 
 
 def _clean_frames(n: int = 120, dt: float = 0.1, in_center: bool = True, sharp: float = 95.0):
@@ -268,6 +278,141 @@ class TestFilmingRobotQA(unittest.TestCase):
             self.assertEqual(sim_mode["pass_count"], 0)  # Simulation NEVER counts as real-hardware pass!
             self.assertEqual(sim_mode["logic_pass_count"], 2)
         finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_latest_frame_slot_drops_stale_frames_zero_backlog(self) -> None:
+        slot = LatestFrameSlot()
+        for idx in range(5):
+            frm = np.full((64, 64, 3), idx * 20, dtype=np.uint8)
+            slot.push(frm)
+        seq, latest, _ = slot.pull_latest(0, timeout_sec=0.1)
+        self.assertEqual(seq, 5)
+        self.assertEqual(slot.frames_dropped_stale, 4)
+        assert latest is not None
+        self.assertEqual(int(latest[0, 0, 0]), 80)
+
+    def test_bidirectional_http_and_udp_external_api_and_rlds_export(self) -> None:
+        recv_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        recv_sock.bind(("127.0.0.1", 0))
+        recv_sock.settimeout(1.5)
+        sink_port = int(recv_sock.getsockname()[1])
+
+        pipeline = RealtimeEdgeVisionPipeline(
+            task_id="20261216_B_APITEST01",
+            route="desktop_B",
+            sharpness_threshold=15.0,
+            udp_target=("127.0.0.1", sink_port),
+        )
+        api = ExternalCommandAPIServer(
+            pipeline,
+            http_host="127.0.0.1",
+            http_port=0,
+            udp_cmd_host="127.0.0.1",
+            udp_cmd_port=0,
+        )
+        tmp = tempfile.mkdtemp(prefix="edge_api_test_")
+        try:
+            http_port, udp_cmd_port = api.start()
+
+            # 1. Before any frame arrives, One-by-One Step `record_clip` MUST be blocked by precondition gate
+            req_block = urllib.request.Request(
+                f"http://127.0.0.1:{http_port}/api/v1/command",
+                data=json.dumps({"cmd": "step_action", "step_id": "S0", "action": "record_clip"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                urllib.request.urlopen(req_block, timeout=2.0)
+                self.fail("Expected HTTP 400 when composition is not ready")
+            except urllib.error.HTTPError as err:
+                try:
+                    self.assertEqual(err.code, 400)
+                    body = json.loads(err.read().decode("utf-8"))
+                    self.assertEqual(body["state"], "blocked_precondition")
+                finally:
+                    err.close()
+
+            # 2. Synthesize a crisp textured product box centered on a uniform wood-like desk background
+            frame = np.full((360, 640, 3), (95, 130, 165), dtype=np.uint8)
+            frame[100:260, 210:430] = (235, 220, 240)
+            # Checkerboard logo texture inside product box for high Laplacian sharpness
+            for y in range(120, 240, 8):
+                for x in range(230, 410, 8):
+                    if ((x + y) // 8) % 2 == 0:
+                        frame[y : y + 4, x : x + 4] = (40, 30, 90)
+
+            pkt = pipeline.process_frame_once(frame, seq=1)
+            self.assertTrue(pkt["visible"])
+            self.assertTrue(pkt["in_center"])
+            self.assertTrue(pkt["composition_ready"])
+
+            # Verify outbound UDP 30Hz servo_delta packet arrived at external subscriber
+            udp_raw, _ = recv_sock.recvfrom(8192)
+            udp_pkt = json.loads(udp_raw.decode("utf-8"))
+            self.assertEqual(udp_pkt["msg_type"], "servo_delta")
+            self.assertTrue(udp_pkt["composition_ready"])
+
+            # 3. Send inbound UDP command (`inject_s2_grounding`) and verify UDP JSON receipt
+            cmd_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            cmd_sock.settimeout(1.5)
+            try:
+                cmd_sock.sendto(
+                    json.dumps(
+                        {
+                            "cmd": "inject_s2_grounding",
+                            "step_id": "S_VLM_1",
+                            "bbox": [210, 100, 220, 160],
+                            "view_label": "front_logo",
+                            "readable": True,
+                            "model": "Qwen2.5-VL-7B-Instruct",
+                        }
+                    ).encode("utf-8"),
+                    ("127.0.0.1", udp_cmd_port),
+                )
+                rep_raw, _ = cmd_sock.recvfrom(8192)
+                rep = json.loads(rep_raw.decode("utf-8"))
+                self.assertTrue(rep["ok"])
+                self.assertEqual(rep["s2_source"], "Qwen2.5-VL-7B-Instruct")
+            finally:
+                cmd_sock.close()
+
+            pipeline.process_frame_once(frame, seq=2)
+
+            # 4. Execute One-by-One Step closed-loop sequence over HTTP REST
+            for step_id, act in [
+                ("S1", "verify_composition"),
+                ("S2", "record_clip"),
+                ("S3", "stop_record"),
+                ("S4", "verify_outcome"),
+            ]:
+                req = urllib.request.Request(
+                    f"http://127.0.0.1:{http_port}/api/v1/command",
+                    data=json.dumps({"cmd": "step_action", "step_id": step_id, "action": act}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=2.0) as resp:
+                    rbody = json.loads(resp.read().decode("utf-8"))
+                    self.assertTrue(rbody["ok"])
+
+            # 5. Export QA Studio V1.1 + RLDS logs and audit state machine
+            paths = pipeline.export_logs(tmp)
+            self.assertTrue(os.path.exists(paths["tracking_frames_csv"]))
+            self.assertTrue(os.path.exists(paths["rlds_episode_jsonl"]))
+            with open(paths["agent_events_json"], "r", encoding="utf-8") as f:
+                evs = json.load(f)
+            sm = audit_agent_events(evs, route="desktop_B")
+            self.assertTrue(sm["passed"])
+
+            with open(paths["rlds_episode_jsonl"], "r", encoding="utf-8") as f:
+                rlds_lines = [json.loads(line) for line in f if line.strip()]
+            self.assertEqual(len(rlds_lines), 2)
+            self.assertTrue(rlds_lines[0]["is_first"])
+            self.assertTrue(rlds_lines[-1]["is_last"])
+        finally:
+            api.stop()
+            pipeline.stop_worker()
+            recv_sock.close()
             shutil.rmtree(tmp, ignore_errors=True)
 
 

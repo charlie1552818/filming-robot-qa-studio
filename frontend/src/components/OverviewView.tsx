@@ -40,10 +40,10 @@ export function OverviewView({
     <div className="stack">
       <div className="page-header">
         <div className="page-header__main">
-          <span className="page-header__eyebrow">EMBODIED FILMING ROBOT · INDEPENDENT QA &amp; BENCHMARK STUDIO V1.1</span>
+          <span className="page-header__eyebrow">EMBODIED FILMING ROBOT · INDEPENDENT QA &amp; BENCHMARK STUDIO V1.2</span>
           <h1>具身智能拍片机器人 · 独立验收与对照评测工作台</h1>
           <p className="page-header__sub">
-            面向「正侧机位定义 → 自动化视频/构图/状态机评测 → 10 类故障注入审计 → 策略/传感器/实机仿真多维对照 → 5 轮换盒盲测与反重放审计」的一体化前后端工作台（新增误报完成率、失败恢复率与 P50/P95/P99 时延统计）。
+            面向「正侧机位定义 → 自动化视频/构图/状态机评测 → 10 类故障注入审计 → 策略/传感器/实机仿真多维对照 → 5 轮换盒盲测与反重放审计」的一体化前后端工作台（已同步真机 1280×720 VitTrack 698KB 选型实测证据、One-by-One Step vs RLDS 协议边界与双向 HTTP/UDP 外部 API）。
           </p>
         </div>
         <div className="page-header__meta">
@@ -134,13 +134,13 @@ export function OverviewView({
             </p>
           </div>
           <div>
-            <pre className="code-block">{`# 1. 运行自动化单元测试（含真实 FFmpeg 与 5x 重放作弊拦截）
+            <pre className="code-block">{`# 1. 运行自动化单元测试（含 VitTrack ONNX 与双向 HTTP/UDP API 联调）
 python -m unittest discover -s tests -v
 
-# 2. 一键生成真实合成 MP4 演示目录并评测
-python -m backend.cli gen-demo
+# 2. 启动零积压三线程端侧视觉 + 双向外部命令 API 服务
+python phone_edge/realtime_edge_api_pipeline.py --source tcp://127.0.0.1:27183 --http-port 8790 --udp-cmd-port 9876
 
-# 3. 启动本地全栈 REST API 服务（默认 8765 端口）
+# 3. 启动本地 QA 评测全栈 REST API 服务（默认 8765 端口）
 python -m backend.cli serve --port 8765`}</pre>
           </div>
         </div>
