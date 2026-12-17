@@ -22,6 +22,17 @@ OUT_PATH = os.path.join(STUDIO_ROOT, "frontend", "public", "microsoft-forks-bund
 
 FORK_CONFIGS = [
     {
+        "id": "vision_25models",
+        "owner": "charlie1552818",
+        "repo": "comparison_vision_model",
+        "upstream": "charlie1552818/comparison_vision_model (25-Model Dual Leaderboard + C++17 & Android ARM64)",
+        "upstream_base_sha": "",
+        "branch": "main",
+        "local_dir": os.path.join(PARENT_ROOT, "comparison_vision_model"),
+        "title": "comparison_vision_model · 25 组视觉模型骁龙真机实测总榜 + C++17 / Android ARM64 引擎",
+        "tagline": "骁龙 7s Gen 3 真机全量实测（Stage-0 免人工初框 11 方案 + Stage-1 连续 30Hz 跟拍 14 方案）+ 手机芯片端独立原生 aarch64 跟踪程序 + 实时镜头实测。",
+    },
+    {
         "id": "redmi_exp",
         "owner": "ws643",
         "repo": "demo1_using_redmi_k40_pro",
@@ -29,8 +40,8 @@ FORK_CONFIGS = [
         "upstream_base_sha": "bc4aac6",
         "branch": "main",
         "local_dir": os.path.join(PARENT_ROOT, "demo1_using_redmi_k40_pro"),
-        "title": "demo1_using_redmi_k40_pro / REDMI EXP · 陈汉理真机与 8 模型对比实验",
-        "tagline": "陈汉理 (charlie1552818) 在 Redmi Note 14 Pro+ (骁龙 7s Gen 3) 真机与 K40 Pro 基线上完成的 8 方案横评、126s 防卡死压测、VitTrack 适配器与双向命令 API。",
+        "title": "demo1_using_redmi_k40_pro / REDMI EXP + comparison_vision_model · 团队共享仓真机实测",
+        "tagline": "陈汉理 (charlie1552818) 在 Redmi Note 14 Pro+ (骁龙 7s Gen 3) 与 K40 Pro 基线上完成的 25 方案双榜横评、手机端 aarch64 原生部署、126s 压测与双向 API。",
     },
     {
         "id": "gpt4v",
@@ -135,11 +146,18 @@ def _inspect_fork(cfg: Dict[str, Any]) -> Dict[str, Any]:
         total_add += additions
         total_del += deletions
         full_path = os.path.join(cwd, rel_path.replace("/", os.sep))
+        is_bin = (not add_s.isdigit()) or rel_path.lower().endswith(
+            (".onnx", ".jpg", ".jpeg", ".png", ".avi", ".mp4", ".exe", ".ppm", ".npz")
+        )
         content = ""
         if os.path.isfile(full_path):
-            with open(full_path, "r", encoding="utf-8", errors="replace") as f:
-                content = f.read()
-        patch = _run_git(cwd, ["diff", base_sha, head_sha, "--", rel_path])
+            if is_bin:
+                sz_kb = os.path.getsize(full_path) / 1024.0
+                content = f"[Binary file: {rel_path} ({sz_kb:.1f} KB) — click GitHub Blob link above to view/download]"
+            else:
+                with open(full_path, "r", encoding="utf-8", errors="replace") as f:
+                    content = f.read()
+        patch = "[Binary asset diff omitted]" if is_bin else _run_git(cwd, ["diff", base_sha, head_sha, "--", rel_path])
         enc_path = quote(rel_path, safe="/")
         files.append(
             {
