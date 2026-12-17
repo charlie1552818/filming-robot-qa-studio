@@ -12,6 +12,7 @@ import {
   GitCommitHorizontal,
   GitFork,
   Play,
+  Presentation,
   RefreshCw,
   Search,
   Send,
@@ -19,6 +20,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { auditAgentEventsLocal } from '../api/client';
+import { ReportSlidesGuideView } from './ReportSlidesGuideView';
 import type {
   ForkCommitItem,
   ForkFileItem,
@@ -70,6 +72,18 @@ function formatIsoTime(iso: string): string {
 }
 
 export function PlannerForksView({ onToast }: Props) {
+  const [plannerSubTab, setPlannerSubTab] = useState<'ppt_guide' | 'repos'>(() => {
+    const raw = new URLSearchParams(window.location.search).get('tab');
+    return raw === 'repos' ? 'repos' : 'ppt_guide';
+  });
+
+  const switchSubTab = (tab: 'ppt_guide' | 'repos') => {
+    setPlannerSubTab(tab);
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', tab);
+    window.history.replaceState({}, '', url.toString());
+  };
+
   const [bundle, setBundle] = useState<MicrosoftForksBundle | null>(null);
   const [liveRepos, setLiveRepos] = useState<Record<string, ForkRepoSnapshot>>({});
   const [syncMeta, setSyncMeta] = useState<
@@ -385,6 +399,41 @@ export function PlannerForksView({ onToast }: Props) {
 
   return (
     <div className="stack">
+      {/* Top-Level Switcher inside ?view=planner */}
+      <div className="planner-subnav" role="tablist" aria-label="W3 汇报精讲与源码证据切换">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={plannerSubTab === 'ppt_guide'}
+          className={`planner-subnav__btn ${plannerSubTab === 'ppt_guide' ? 'planner-subnav__btn--active' : ''}`}
+          onClick={() => switchSubTab('ppt_guide')}
+        >
+          <Presentation size={16} />
+          <div className="planner-subnav__copy">
+            <strong>第一周汇报 PPT 全 10 页精讲 &amp; 答辩库</strong>
+            <span>每页高清大图 · 双图逐项读数 · 30 秒口播稿 · 34 词典 · 41 题追问与数据出处表</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={plannerSubTab === 'repos'}
+          className={`planner-subnav__btn ${plannerSubTab === 'repos' ? 'planner-subnav__btn--active' : ''}`}
+          onClick={() => switchSubTab('repos')}
+        >
+          <GitFork size={16} />
+          <div className="planner-subnav__copy">
+            <strong>4 仓源码实时阅读 &amp; 真机实测证据</strong>
+            <span>REDMI EXP · comparison_vision_model · 微软双改造仓 Diff · 126 秒压测与状态机审计</span>
+          </div>
+        </button>
+      </div>
+
+      {plannerSubTab === 'ppt_guide' ? (
+        <ReportSlidesGuideView onToast={onToast} />
+      ) : (
+        <>
       <div className="page-header">
         <div className="page-header__main">
           <span className="page-header__eyebrow">
@@ -993,6 +1042,8 @@ GET /api/external/export?format=ros2`}
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

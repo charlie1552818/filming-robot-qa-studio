@@ -1,5 +1,6 @@
 export type WorkspaceView =
   | 'overview'
+  | 'slides'
   | 'spec'
   | 'evaluator'
   | 'faults'

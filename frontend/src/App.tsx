@@ -7,6 +7,7 @@ import {
   FileCode2,
   GitFork,
   Moon,
+  Presentation,
   ShieldAlert,
   ShieldCheck,
   Sun,
@@ -18,6 +19,7 @@ import { EvaluatorView } from './components/EvaluatorView';
 import { FaultSuiteView } from './components/FaultSuiteView';
 import { OverviewView } from './components/OverviewView';
 import { PlannerForksView } from './components/PlannerForksView';
+import { ReportSlidesGuideView } from './components/ReportSlidesGuideView';
 import { SpecContractView } from './components/SpecContractView';
 import type { StudioDataset, ThemeMode, WorkspaceView } from './types';
 
@@ -30,6 +32,7 @@ const NAV_ITEMS: Array<{
   icon: typeof ClipboardCheck;
 }> = [
   { id: 'overview', label: '总览与底线', shortLabel: '总览', icon: ClipboardCheck },
+  { id: 'slides', label: '汇报PPT精讲', shortLabel: 'PPT', icon: Presentation },
   { id: 'spec', label: 'W1 规范契约', shortLabel: '规范', icon: FileCode2 },
   { id: 'evaluator', label: 'W2 自动评测', shortLabel: '评测', icon: CheckCircle2 },
   { id: 'faults', label: 'W2 故障审计', shortLabel: '故障', icon: ShieldAlert },
@@ -42,6 +45,7 @@ function readInitialView(): WorkspaceView {
   const raw = new URLSearchParams(window.location.search).get('view');
   if (
     raw === 'overview' ||
+    raw === 'slides' ||
     raw === 'spec' ||
     raw === 'evaluator' ||
     raw === 'faults' ||
@@ -190,6 +194,7 @@ export default function App() {
             onNavigate={navigate}
           />
         )}
+        {activeView === 'slides' && <ReportSlidesGuideView onToast={flashToast} />}
         {activeView === 'spec' && <SpecContractView onToast={flashToast} />}
         {activeView === 'evaluator' && (
           <EvaluatorView
