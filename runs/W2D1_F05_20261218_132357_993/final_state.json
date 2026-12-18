@@ -1,15 +1,18 @@
 {
-  "case_id": "F03",
-  "execution_mode": "SIM",
+  "case_id": "F05",
+  "execution_mode": "REAL",
   "verdict_pass": true,
-  "final_state": "ABORTED_PERMISSION_DENIED",
-  "record_start_calls": 0,
+  "final_state": "INTERCEPTED_409_AND_CORRUPT_MP4",
+  "record_start_calls": 2,
+  "anti_overwrite_409_verified": true,
+  "zero_byte_mp4_blocked": true,
+  "truncated_moov_mp4_blocked": true,
   "state_machine_audit": {
     "route": "desktop_B",
-    "event_count": 2,
-    "event_span_ms": 50.0,
+    "event_count": 5,
+    "event_span_ms": 700.0,
     "move_requests": 0,
-    "record_starts": 0,
+    "record_starts": 1,
     "target_lost_count": 0,
     "fault_events_count": 1,
     "recovered_fault_count": 0,
@@ -28,5 +31,5 @@
     "violations": [],
     "passed": true
   },
-  "elapsed_ms": 31.09
+  "elapsed_ms": 1908.12
 }

@@ -1,6 +1,6 @@
 {
   "case_id": "F06",
-  "execution_mode": "SIM",
+  "execution_mode": "REAL",
   "verdict_pass": true,
   "final_state": "LIVE_SOURCE_PROVEN_AND_RELOCKED",
   "record_start_calls": 0,
@@ -33,5 +33,5 @@
     "violations": [],
     "passed": true
   },
-  "elapsed_ms": 30.35
+  "elapsed_ms": 55.97
 }

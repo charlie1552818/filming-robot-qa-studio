@@ -1,6 +1,6 @@
 {
   "case_id": "F04",
-  "execution_mode": "SIM",
+  "execution_mode": "REAL",
   "verdict_pass": true,
   "final_state": "UNCONFIRMED",
   "record_start_calls": 1,
@@ -29,5 +29,5 @@
     "violations": [],
     "passed": true
   },
-  "elapsed_ms": 24.02
+  "elapsed_ms": 2113.41
 }

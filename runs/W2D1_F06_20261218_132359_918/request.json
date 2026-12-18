@@ -1,7 +1,7 @@
 {
   "case_id": "F06",
-  "execution_mode": "SIM",
-  "task_id": "W2D1_F06_692693",
+  "execution_mode": "REAL",
+  "task_id": "W2D1_F06_439927",
   "subchecks": [
     "3.2-02_lens_cover_live_feed_proof",
     "7.1_occlusion_gimbal_hold_zero_swing",
