@@ -148,8 +148,22 @@ class ExternalCommandBridge:
         h, w = frame_bgr.shape[:2]
         roi = init_roi or (int(w * 0.35), int(h * 0.32), int(w * 0.30), int(h * 0.36))
         if self._vit_onnx_path:
+            safe_onnx = self._vit_onnx_path
+            if os.name == "nt" and not safe_onnx.isascii():
+                import shutil
+                import tempfile
+
+                base_tmp = tempfile.gettempdir()
+                if not base_tmp.isascii():
+                    base_tmp = os.environ.get("PUBLIC", r"C:\Users\Public")
+                cache_dir = os.path.join(base_tmp, "feichu_onnx_ascii_cache")
+                os.makedirs(cache_dir, exist_ok=True)
+                staged = os.path.join(cache_dir, os.path.basename(safe_onnx))
+                if not os.path.isfile(staged) or os.path.getsize(staged) != os.path.getsize(safe_onnx):
+                    shutil.copy2(safe_onnx, staged)
+                safe_onnx = staged
             params = cv2.TrackerVit_Params()
-            params.net = self._vit_onnx_path
+            params.net = safe_onnx
             self._tracker = cv2.TrackerVit_create(params)
             self._tracker_backend = "VitTrack-ONNX"
         else:

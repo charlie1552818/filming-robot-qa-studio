@@ -10,6 +10,7 @@ import sys
 from .comparison import compare_strategies
 from .demo_generator import generate_demo_suite
 from .evaluator import evaluate_blind_test_suite, evaluate_run_directory
+from .mp4_decode_verifier import verify_mp4_clip
 from .server import run_server
 
 
@@ -48,9 +49,13 @@ def main(argv: list[str] | None = None) -> int:
     p_cmp.add_argument("compare_root", help="Parent directory containing strategy run subdirectories")
     p_cmp.add_argument("--json-out", default="")
 
-    p_srv = sub.add_parser("serve", help="Start REST API + static Studio server")
+    p_srv = sub.add_parser("serve", help="Start REST API + static Studio server (default :8788; :8765 reserved for MiniCam)")
     p_srv.add_argument("--host", default="127.0.0.1")
-    p_srv.add_argument("--port", type=int, default=8765)
+    p_srv.add_argument("--port", type=int, default=8788)
+
+    p_vc = sub.add_parser("verify-clip", help="Decode & audit MP4 clip (tkhd rotation + OpenCV frames + SHA256, no ffprobe needed)")
+    p_vc.add_argument("clip_path", help="Path to MP4 clip")
+    p_vc.add_argument("--sha256", default="", help="Expected X-Clip-Sha256 receipt hash")
 
     args = parser.parse_args(argv)
 
@@ -115,6 +120,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "serve":
         run_server(_project_root(), host=args.host, port=args.port)
         return 0
+
+    if args.cmd == "verify-clip":
+        rep = verify_mp4_clip(args.clip_path, expected_sha256=args.sha256)
+        print(json.dumps(rep, ensure_ascii=False, indent=2))
+        return 0 if rep.get("overall_clip_pass") else 2
 
     return 1
 

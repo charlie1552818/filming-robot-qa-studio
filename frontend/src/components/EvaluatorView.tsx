@@ -55,7 +55,7 @@ export function EvaluatorView({ dataset, backendLive, backendUrl, onToast }: Pro
 
   const handleEvalLocalDir = async () => {
     if (!backendLive) {
-      onToast('请先在本地运行 python -m backend.cli serve --port 8765 以评测本地磁盘 MP4 目录');
+      onToast('请先在本地运行 python -m backend.cli serve --port 8788 以评测本地磁盘 MP4 目录');
       return;
     }
     setRunningDir(true);

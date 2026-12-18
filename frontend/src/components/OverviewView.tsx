@@ -123,7 +123,7 @@ export function OverviewView({
                 className="input mono"
                 value={backendUrl}
                 onChange={(e) => onChangeBackendUrl(e.target.value)}
-                placeholder="http://127.0.0.1:8765"
+                placeholder="http://127.0.0.1:8788"
               />
               <button type="button" className="btn" onClick={onRefresh}>
                 连接
@@ -140,8 +140,11 @@ python -m unittest discover -s tests -v
 # 2. 启动零积压三线程端侧视觉 + 双向外部命令 API 服务
 python phone_edge/realtime_edge_api_pipeline.py --source tcp://127.0.0.1:27183 --http-port 8790 --udp-cmd-port 9876
 
-# 3. 启动本地 QA 评测全栈 REST API 服务（默认 8765 端口）
-python -m backend.cli serve --port 8765`}</pre>
+# 3. 启动本地 QA 评测全栈 REST API 服务（默认 8788 端口，8765 专供拍摄端 MiniCam）
+python -m backend.cli serve --port 8788
+
+# 4. 运行 W2 七类故障注入套件（SIM 仿真 / REAL 真机直连 MiniCam :8765 分表落盘）
+python w2_fault_harness.py --mode sim`}</pre>
           </div>
         </div>
       </div>

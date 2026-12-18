@@ -184,8 +184,22 @@ class HybridEdgeVisionTracker:
             self._create_vit(resolved_model)
 
     def _create_vit(self, model_path: str) -> None:
+        safe_path = str(model_path)
+        if os.name == "nt" and not safe_path.isascii():
+            import shutil
+            import tempfile
+
+            base_tmp = tempfile.gettempdir()
+            if not base_tmp.isascii():
+                base_tmp = os.environ.get("PUBLIC", r"C:\Users\Public")
+            cache_dir = os.path.join(base_tmp, "feichu_onnx_ascii_cache")
+            os.makedirs(cache_dir, exist_ok=True)
+            staged = os.path.join(cache_dir, os.path.basename(safe_path))
+            if not os.path.isfile(staged) or os.path.getsize(staged) != os.path.getsize(safe_path):
+                shutil.copy2(safe_path, staged)
+            safe_path = staged
         params = cv2.TrackerVit_Params()
-        params.net = str(model_path)
+        params.net = safe_path
         self._vit = cv2.TrackerVit_create(params)
         self.backend_name = "vittrack_onnx"
 

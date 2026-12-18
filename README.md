@@ -28,7 +28,7 @@
 ### 2. Specimen Warm-Paper 前端工作台 (`frontend/`)
 - 延续 `phys-exam-studio / cn-exam-studio / ds-exam-studio / ae-exam-studio` 的暖纸墨色视觉体系（`#ECE4D2 / #FAF6EC / #1B1A17` + 0px 直角微阴影 + 亮暗双主题 + `?view=` 路由）。
 - **双模运行**：
-  - 检测到本地 `http://127.0.0.1:8765` 时自动升级为 **Live API**，可直接评测本地磁盘上的真实 MP4 运行目录；
+  - 检测到本地 `http://127.0.0.1:8788` 时自动升级为 **Live API**（释放 `:8765` 端口专供拍摄手机 `MiniCam`），可直接评测本地磁盘上的真实 MP4 运行目录并直连 `MiniCam` 七端点；
   - 在 GitHub Pages 上无后端时自动切换 **Static IO**，内置完整同构状态机审计器、5× 反重放演练、本地样本台账与 Markdown 独立验收报告导出。
 
 ---
@@ -45,8 +45,13 @@ python -m backend.cli gen-demo
 # 3. 命令行评测单个实机运行目录
 python -m backend.cli eval-run sample_runs/blind_test_rounds/20261228_B_BLIND001
 
-# 4. 启动后端 REST API（如已打包 frontend/dist，则同时托管前端）
-python -m backend.cli serve --port 8765
+# 4. 启动后端 REST API（默认 8788 端口；拍摄手机 MiniCam 占用 8765 端口）
+python -m backend.cli serve --port 8788
+
+# 5. 运行 W2 故障注入复核套件（F00-F06 每次新建独立目录，SIM 与 REAL 严格分表输出）
+python w2_fault_harness.py --mode sim
+# 连上拍摄手机热点后直跑真机模式：
+python w2_fault_harness.py --mode real --minicam http://<拍摄手机IP>:8765
 ```
 
 ### 前端开发与构建
@@ -54,7 +59,7 @@ python -m backend.cli serve --port 8765
 ```bash
 cd frontend
 npm install
-npm run dev      # 开发预览 (http://localhost:5185，自动代理 /api -> 127.0.0.1:8765)
+npm run dev      # 开发预览 (http://localhost:5185，自动代理 /api -> 127.0.0.1:8788)
 npm run build    # TypeScript 类型检查 + 生产构建 (输出至 frontend/dist)
 ```
 

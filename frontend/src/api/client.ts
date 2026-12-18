@@ -7,7 +7,7 @@ import type {
   StudioDataset,
 } from '../types';
 
-export const DEFAULT_BACKEND_URL = 'http://127.0.0.1:8765';
+export const DEFAULT_BACKEND_URL = 'http://127.0.0.1:8788';
 
 export async function checkBackendHealth(baseUrl: string): Promise<boolean> {
   try {

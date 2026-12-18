@@ -12,19 +12,11 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 
+from .mp4_decode_verifier import sha256_file, verify_mp4_clip
+
+
 def _find_bin(name: str) -> Optional[str]:
     return shutil.which(name)
-
-
-def sha256_file(path: str, chunk_size: int = 1024 * 1024) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        while True:
-            chunk = f.read(chunk_size)
-            if not chunk:
-                break
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def probe_video(path: str) -> Dict[str, Any]:
@@ -47,12 +39,22 @@ def probe_video(path: str) -> Dict[str, Any]:
 
     ffprobe_bin = _find_bin("ffprobe")
     if not ffprobe_bin:
+        cv_rep = verify_mp4_clip(path)
         return {
             "exists": True,
-            "decodable": False,
-            "error": "ffprobe binary not found in PATH",
+            "decodable": bool(cv_rep.get("decodable")),
             "size_bytes": size_bytes,
-            "sha256": sha256_file(path),
+            "duration_sec": float(cv_rep.get("duration_sec", 0.0)),
+            "width": int(cv_rep.get("display_width", cv_rep.get("coded_width", 0))),
+            "height": int(cv_rep.get("display_height", cv_rep.get("coded_height", 0))),
+            "coded_width": int(cv_rep.get("coded_width", 0)),
+            "coded_height": int(cv_rep.get("coded_height", 0)),
+            "tkhd_rotation_deg": int(cv_rep.get("tkhd_rotation_deg", 0)),
+            "fps": float(cv_rep.get("fps", 0.0)),
+            "nb_frames": int(cv_rep.get("decoded_frames", 0)),
+            "codec": "mp4_opencv_decoded",
+            "sha256": cv_rep.get("sha256") or sha256_file(path),
+            "error": cv_rep.get("error", ""),
         }
 
     cmd = [
@@ -136,7 +138,7 @@ def sample_video_sharpness_and_fingerprint(
 ) -> Dict[str, Any]:
     """Decode sampled grayscale frames via ffmpeg pipe to compute sharpness timeline and perceptual frame fingerprint."""
     ffmpeg_bin = _find_bin("ffmpeg")
-    if not ffmpeg_bin or not os.path.isfile(path) or os.path.getsize(path) == 0:
+    if not os.path.isfile(path) or os.path.getsize(path) == 0:
         return {
             "sampled_frames": 0,
             "timeline": [],
@@ -144,6 +146,16 @@ def sample_video_sharpness_and_fingerprint(
             "min_sharpness": 0.0,
             "max_sharpness": 0.0,
             "visual_fingerprint": "",
+        }
+    if not ffmpeg_bin:
+        cv_rep = verify_mp4_clip(path)
+        return {
+            "sampled_frames": int(cv_rep.get("sampled_frames", 0)),
+            "timeline": cv_rep.get("timeline", []),
+            "mean_sharpness": float(cv_rep.get("mean_sharpness", 0.0)),
+            "min_sharpness": float(cv_rep.get("min_sharpness", 0.0)),
+            "max_sharpness": float(cv_rep.get("max_sharpness", 0.0)),
+            "visual_fingerprint": str(cv_rep.get("visual_fingerprint", "")),
         }
 
     cmd = [

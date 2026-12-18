@@ -18,6 +18,8 @@ from .evaluator import (
     evaluate_run_payload,
 )
 from .external_bridge import ExternalCommandBridge
+from .minicam_client import MiniCamClient
+from .mp4_decode_verifier import verify_mp4_clip
 from .schemas import FAULT_INJECTION_CATALOG, TEAM_DATA_CONTRACT
 from .state_machine_audit import audit_agent_events
 
@@ -86,10 +88,36 @@ def make_handler(project_root: str, sample_root: str, static_dir: str):
                     {
                         "ok": True,
                         "service": "filming-robot-qa-studio-backend",
-                        "version": "1.1.0",
+                        "version": "1.2.0",
+                        "qa_studio_default_port": 8788,
+                        "minicam_reserved_port": 8765,
                         "sample_root": _rel_dir(sample_root, project_root),
                     },
                 )
+                return
+
+            if path == "/api/minicam/probe":
+                qs = parse_qs(parsed.query)
+                mc_url = qs.get("url", [os.environ.get("MINICAM_URL", "http://127.0.0.1:8765")])[0]
+                mc = MiniCamClient(base_url=mc_url, timeout_sec=2.5)
+                self._send_json(
+                    200,
+                    {
+                        "minicam_url": mc_url,
+                        "health": mc.get_health(),
+                        "status": mc.get_status(),
+                        "preview": mc.get_preview(),
+                    },
+                )
+                return
+
+            if path == "/api/w2/fault-summary":
+                w2_path = os.path.join(project_root, "runs", "W2_fault_audit_summary.json")
+                if os.path.isfile(w2_path):
+                    with open(w2_path, encoding="utf-8") as f:
+                        self._send_json(200, json.load(f))
+                else:
+                    self._send_json(404, {"error": "runs/W2_fault_audit_summary.json not generated yet"})
                 return
 
             if path == "/api/specs":
@@ -248,6 +276,14 @@ def make_handler(project_root: str, sample_root: str, static_dir: str):
                     self._send_json(200, bridge.dispatch_outbound(body))
                     return
 
+                if path == "/api/minicam/verify-clip":
+                    clip_path = str(body.get("clip_path", "")).strip()
+                    if not os.path.isabs(clip_path):
+                        clip_path = os.path.join(project_root, clip_path)
+                    expected_sha = str(body.get("expected_sha256", "")).strip()
+                    self._send_json(200, verify_mp4_clip(clip_path, expected_sha256=expected_sha))
+                    return
+
                 self._send_json(404, {"error": f"Unknown endpoint: {path}"})
             except Exception as exc:
                 self._send_json(500, {"error": str(exc)})
@@ -258,7 +294,7 @@ def make_handler(project_root: str, sample_root: str, static_dir: str):
     return QAHandler
 
 
-def run_server(project_root: str, host: str = "127.0.0.1", port: int = 8765) -> None:
+def run_server(project_root: str, host: str = "127.0.0.1", port: int = 8788) -> None:
     sample_root = os.path.join(project_root, "sample_runs")
     static_dir = os.path.join(project_root, "frontend", "dist")
     handler = make_handler(project_root, sample_root, static_dir)
