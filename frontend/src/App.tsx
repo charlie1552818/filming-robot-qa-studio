@@ -192,6 +192,7 @@ export default function App() {
               flashToast('已刷新前后端状态与评测数据');
             }}
             onNavigate={navigate}
+            onToast={flashToast}
           />
         )}
         {activeView === 'slides' && <ReportSlidesGuideView onToast={flashToast} />}

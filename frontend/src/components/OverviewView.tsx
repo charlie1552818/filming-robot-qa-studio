@@ -4,13 +4,17 @@ import {
   ArrowRight,
   CheckCircle2,
   ClipboardCheck,
+  Copy,
   Database,
+  ExternalLink,
   FileCode2,
   GitCompare,
   GitFork,
+  MessageSquareText,
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
+import { MENTOR_CHECKIN_REPORT } from '../data/mentorCheckinData';
 import { FOUR_WEEK_MILESTONES } from '../data/studioData';
 import type { StudioDataset, WorkspaceView } from '../types';
 
@@ -22,6 +26,7 @@ interface Props {
   onChangeBackendUrl: (url: string) => void;
   onRefresh: () => void;
   onNavigate: (view: WorkspaceView) => void;
+  onToast: (msg: string) => void;
 }
 
 export function OverviewView({
@@ -32,9 +37,19 @@ export function OverviewView({
   onChangeBackendUrl,
   onRefresh,
   onNavigate,
+  onToast,
 }: Props) {
   const blind = dataset?.blind_suite;
   const comp = dataset?.comparison;
+
+  const copyText = async (text: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      onToast(`已复制${label}，可直接粘贴发到微信群`);
+    } catch {
+      onToast('浏览器未允许自动复制，请直接选中文字复制');
+    }
+  };
 
   return (
     <div className="stack">
@@ -51,6 +66,89 @@ export function OverviewView({
             {backendLive ? '本地 Python 后端已连接' : '纯静态交互模式 (GitHub Pages 就绪)'}
           </span>
           <span className="badge">数据源：{dataSource === 'live-api' ? 'Live REST API' : '实测编译快照'}</span>
+        </div>
+      </div>
+
+      {/* Mentor Check-in Q&A & One-Sentence Group Reply */}
+      <div className="card">
+        <div className="card__header">
+          <span className="card__title">
+            <MessageSquareText size={18} />
+            阶段考核适应情况与最新进展汇报
+          </span>
+          <span className="badge badge--ok">{MENTOR_CHECKIN_REPORT.dateLabel}</span>
+        </div>
+
+        <div className="stack" style={{ gap: 14 }}>
+          <div className="card--subtle" style={{ borderLeft: '3px solid var(--color-accent)' }}>
+            <div style={{ fontSize: 12.5, color: 'var(--color-text-2)', marginBottom: 4 }}>
+              老师晚间提问原文
+            </div>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65 }}>
+              “{MENTOR_CHECKIN_REPORT.originalPrompt}”
+            </p>
+          </div>
+
+          <div className="grid grid--2">
+            <div className="card--subtle" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <strong style={{ fontSize: 14 }}>个人版一句话群汇报 · 推荐直接发群</strong>
+                <button
+                  type="button"
+                  className="btn btn--sm btn--primary"
+                  onClick={() => void copyText(MENTOR_CHECKIN_REPORT.oneSentencePersonal, '个人版一句话汇报')}
+                >
+                  <Copy size={13} /> 复制个人版
+                </button>
+              </div>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7 }}>
+                {MENTOR_CHECKIN_REPORT.oneSentencePersonal}
+              </p>
+            </div>
+
+            <div className="card--subtle" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <strong style={{ fontSize: 14 }}>小组整体版一句话群汇报 · 备选</strong>
+                <button
+                  type="button"
+                  className="btn btn--sm"
+                  onClick={() => void copyText(MENTOR_CHECKIN_REPORT.oneSentenceTeam, '小组整体版一句话汇报')}
+                >
+                  <Copy size={13} /> 复制小组版
+                </button>
+              </div>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7 }}>
+                {MENTOR_CHECKIN_REPORT.oneSentenceTeam}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid--3">
+            {MENTOR_CHECKIN_REPORT.detailedSections.map((sec) => (
+              <div key={sec.title} className="card--subtle" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <strong style={{ fontSize: 14 }}>{sec.title}</strong>
+                <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, lineHeight: 1.65, color: 'var(--color-text-2)' }}>
+                  {sec.points.map((pt, idx) => (
+                    <li key={idx} style={{ marginBottom: 6 }}>{pt}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button type="button" className="btn btn--primary" onClick={() => onNavigate('faults')}>
+              <ShieldAlert size={14} /> 查看第二周 7 项真机测试用例结果
+            </button>
+            <a
+              className="btn"
+              href="https://github.com/Luckcoffer/SmartCapture/tree/feature/chl-qa-and-bridge"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <ExternalLink size={14} /> 打开团队仓库 SmartCapture 测试用例分支
+            </a>
+          </div>
         </div>
       </div>
 

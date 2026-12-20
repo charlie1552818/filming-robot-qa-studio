@@ -1,8 +1,44 @@
-import { useState } from 'react';
-import { CheckCircle2, Play, ShieldAlert, XCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CheckCircle2, ExternalLink, Play, ShieldAlert, Smartphone, XCircle } from 'lucide-react';
 import { runFaultAudit } from '../api/client';
+import { W2_CASE_PLAIN_DESCRIPTIONS } from '../data/mentorCheckinData';
 import { FAULT_CATALOG, FAULT_PRESETS } from '../data/studioData';
 import type { AgentEvent, StateMachineReport } from '../types';
+
+interface W2LedgerEntry {
+  case_id: string;
+  execution_mode: string;
+  verdict_pass: boolean;
+  final_state: string;
+  record_start_calls?: number;
+  elapsed_ms: number;
+  rel_run_dir?: string;
+  mp4_decode_audit?: {
+    size_bytes?: number;
+    coded_width?: number;
+    coded_height?: number;
+    display_width?: number;
+    display_height?: number;
+    tkhd_rotation_deg?: number;
+    decoded_frames?: number;
+    fps?: number;
+    mean_sharpness?: number;
+    sha256_match?: boolean;
+  };
+}
+
+interface W2FaultSummary {
+  generated_at: string;
+  day_tag: string;
+  qa_studio_port: number;
+  minicam_target_url: string;
+  real_executed_count: number;
+  real_pass_count: number;
+  sim_executed_count: number;
+  sim_pass_count: number;
+  real_ledger: W2LedgerEntry[];
+  sim_ledger: W2LedgerEntry[];
+}
 
 interface Props {
   backendLive: boolean;
@@ -11,6 +47,8 @@ interface Props {
 }
 
 export function FaultSuiteView({ backendLive, backendUrl, onToast }: Props) {
+  const [w2Summary, setW2Summary] = useState<W2FaultSummary | null>(null);
+  const [ledgerTab, setLedgerTab] = useState<'REAL' | 'SIM'>('REAL');
   const [selectedPreset, setSelectedPreset] = useState(FAULT_PRESETS[1].id);
   const [route, setRoute] = useState<'desktop_B' | 'mobile_A' | 'lowcost_C'>(FAULT_PRESETS[1].route);
   const [jsonText, setJsonText] = useState(JSON.stringify(FAULT_PRESETS[1].events, null, 2));
@@ -18,6 +56,31 @@ export function FaultSuiteView({ backendLive, backendUrl, onToast }: Props) {
     report: StateMachineReport;
     via: 'live-api' | 'browser-parity';
   } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadW2 = async () => {
+      const urls = backendLive
+        ? [`${backendUrl.replace(/\/$/, '')}/api/w2/fault-summary`, './w2-fault-audit-summary.json']
+        : ['./w2-fault-audit-summary.json'];
+      for (const u of urls) {
+        try {
+          const res = await fetch(u);
+          if (res.ok) {
+            const data = (await res.json()) as W2FaultSummary;
+            if (active) setW2Summary(data);
+            return;
+          }
+        } catch {
+          // try next source
+        }
+      }
+    };
+    void loadW2();
+    return () => {
+      active = false;
+    };
+  }, [backendLive, backendUrl]);
 
   const loadPreset = (id: string) => {
     const p = FAULT_PRESETS.find((x) => x.id === id);
@@ -55,6 +118,99 @@ export function FaultSuiteView({ backendLive, backendUrl, onToast }: Props) {
           </p>
         </div>
       </div>
+
+      {/* W2 Real Device vs Simulation 7-Case Results */}
+      {w2Summary && (
+        <div className="card">
+          <div className="card__header">
+            <span className="card__title">
+              <Smartphone size={18} />
+              第二周七项端到端测试用例与真机实测结果 · Redmi Note 14 Pro+
+            </span>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <button
+                type="button"
+                className={`btn btn--sm ${ledgerTab === 'REAL' ? 'btn--primary' : ''}`}
+                onClick={() => setLedgerTab('REAL')}
+              >
+                真机实测 {w2Summary.real_pass_count}/{w2Summary.real_executed_count}
+              </button>
+              <button
+                type="button"
+                className={`btn btn--sm ${ledgerTab === 'SIM' ? 'btn--primary' : ''}`}
+                onClick={() => setLedgerTab('SIM')}
+              >
+                本地仿真单列 {w2Summary.sim_pass_count}/{w2Summary.sim_executed_count}
+              </button>
+              <a
+                className="btn btn--sm"
+                href="https://github.com/Luckcoffer/SmartCapture/blob/feature/chl-qa-and-bridge/chl_%E7%8B%AC%E7%AB%8B%E9%AA%8C%E6%94%B6%E4%B8%8E%E7%AB%AF%E4%BE%A7%E8%AF%84%E6%B5%8B/W2_test_cases.json"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ExternalLink size={13} /> 团队仓库测试用例 JSON
+              </a>
+            </div>
+          </div>
+
+          <p style={{ fontSize: 13.5, color: 'var(--color-text-2)', marginTop: 0 }}>
+            更新时间：<code className="mono">{w2Summary.generated_at}</code> · 端口分配：评测服务 <code className="mono">:8788</code>，拍摄端 MiniCam <code className="mono">:8765</code>。真机测试与本地仿真结果严格分开统计，仿真不替代实物。
+          </p>
+
+          <div className="table-wrap">
+            <table className="studio-table">
+              <thead>
+                <tr>
+                  <th>用例编号</th>
+                  <th>测试项目与说明</th>
+                  <th>结果</th>
+                  <th>最终状态</th>
+                  <th>开录次数</th>
+                  <th>耗时</th>
+                  <th>记录目录与关键解码指标</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(ledgerTab === 'REAL' ? w2Summary.real_ledger : w2Summary.sim_ledger).map((item) => {
+                  const info = W2_CASE_PLAIN_DESCRIPTIONS[item.case_id];
+                  const dec = item.mp4_decode_audit;
+                  return (
+                    <tr key={`${ledgerTab}_${item.case_id}`}>
+                      <td className="mono"><strong>{item.case_id}</strong></td>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{info?.name ?? item.case_id}</div>
+                        <div style={{ fontSize: 12.5, color: 'var(--color-text-2)', marginTop: 2 }}>
+                          {info?.summary ?? ''}
+                        </div>
+                      </td>
+                      <td>
+                        <span className={`badge ${item.verdict_pass ? 'badge--ok' : 'badge--err'}`}>
+                          {item.verdict_pass
+                            ? ledgerTab === 'REAL'
+                              ? '真机通过'
+                              : '仿真通过'
+                            : '未通过'}
+                        </span>
+                      </td>
+                      <td className="mono" style={{ fontSize: 12 }}>{item.final_state}</td>
+                      <td className="mono">{item.record_start_calls ?? 0}</td>
+                      <td className="mono">{item.elapsed_ms.toFixed(2)} ms</td>
+                      <td style={{ fontSize: 12.5 }}>
+                        <code className="mono">{item.rel_run_dir ?? ''}</code>
+                        {dec && dec.decoded_frames ? (
+                          <div style={{ color: 'var(--color-text-2)', marginTop: 4 }}>
+                            {dec.coded_width}×{dec.coded_height} · {dec.decoded_frames} 帧解码 · 旋转 {dec.tkhd_rotation_deg}° · 清晰度均值 {dec.mean_sharpness} · SHA-256 {dec.sha256_match ? '一致' : '不匹配'}
+                          </div>
+                        ) : null}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* Interactive State Machine Auditor Playground */}
       <div className="card">
