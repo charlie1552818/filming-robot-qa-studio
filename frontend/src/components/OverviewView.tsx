@@ -14,9 +14,9 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import { MENTOR_CHECKIN_REPORT } from '../data/mentorCheckinData';
 import { FOUR_WEEK_MILESTONES } from '../data/studioData';
-import type { StudioDataset, WorkspaceView } from '../types';
+import type { StudioDataset, WorkspaceView } from '../types.qa';
+import { getDecryptedQaBundle } from '../utils/vaultRuntimeStore';
 
 interface Props {
   dataset: StudioDataset | null;
@@ -39,6 +39,15 @@ export function OverviewView({
   onNavigate,
   onToast,
 }: Props) {
+  const MENTOR_CHECKIN_REPORT = getDecryptedQaBundle()?.mentorCheckinReport ?? {
+    dateLabel: '',
+    author: '',
+    originalPrompt: '',
+    oneSentencePersonal: '',
+    oneSentenceTeam: '',
+    teamTestCasesUrl: '',
+    detailedSections: [],
+  };
   const blind = dataset?.blind_suite;
   const comp = dataset?.comparison;
 

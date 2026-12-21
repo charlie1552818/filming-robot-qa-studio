@@ -20,3 +20,13 @@ sample_runs/strategy_comparison/**/*.mp4
 .DS_Store
 Thumbs.db
 *.log
+
+# Private vault passphrase & temporary unencrypted build artifacts
+.vault-passphrase
+frontend/.vault-passphrase
+frontend/scripts/.cache/
+frontend/scripts/feichu_content_part1.py
+frontend/scripts/feichu_content_part2.py
+frontend/scripts/build_feichu_vault.py
+local_private_sources/
+

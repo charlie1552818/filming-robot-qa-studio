@@ -27,7 +27,8 @@ import type {
   ForkRepoSnapshot,
   MicrosoftForksBundle,
   StateMachineReport,
-} from '../types';
+} from '../types.qa';
+import { getDecryptedQaBundle } from '../utils/vaultRuntimeStore';
 
 interface Props {
   onToast: (msg: string) => void;
@@ -108,9 +109,9 @@ export function PlannerForksView({ onToast }: Props) {
 
   const loadSnapshot = useCallback(async () => {
     try {
-      const res = await fetch('./microsoft-forks-bundle.json', { cache: 'no-store' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as MicrosoftForksBundle;
+      const qa = getDecryptedQaBundle();
+      if (!qa?.forksBundle) throw new Error('加密仓库快照尚未加载');
+      const data = qa.forksBundle as MicrosoftForksBundle;
       setBundle(data);
       const map: Record<string, ForkRepoSnapshot> = {};
       const meta: Record<string, { status: 'snapshot' | 'syncing' | 'live' | 'updated'; note: string }> = {};
@@ -118,7 +119,7 @@ export function PlannerForksView({ onToast }: Props) {
         map[r.id] = r;
         meta[r.id] = {
           status: 'snapshot',
-          note: `已加载本地打包快照 (${r.head_short_sha})`,
+          note: `已解密本地加密快照 (${r.head_short_sha})`,
         };
       });
       setLiveRepos(map);
@@ -131,6 +132,8 @@ export function PlannerForksView({ onToast }: Props) {
         setActiveScenarioId(first.id);
         setAuditResult(auditAgentEventsLocal(first.agent_events, first.route));
       }
+      if (qa.edgeBenchmark) setEdgeBench(qa.edgeBenchmark);
+      if (qa.soakReport) setSoakReport(qa.soakReport);
     } catch (err) {
       onToast(`加载 Fork 源码快照失败：${err instanceof Error ? err.message : String(err)}`);
     }
@@ -138,14 +141,6 @@ export function PlannerForksView({ onToast }: Props) {
 
   useEffect(() => {
     void loadSnapshot();
-    fetch('./edge-benchmark-evidence.json', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d && setEdgeBench(d as Record<string, unknown>))
-      .catch(() => {});
-    fetch('./two-minute-soak-report.json', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d && setSoakReport(d as Record<string, unknown>))
-      .catch(() => {});
   }, [loadSnapshot]);
 
   const syncRepoFromGitHub = useCallback(

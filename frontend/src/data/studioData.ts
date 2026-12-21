@@ -1,4 +1,4 @@
-import type { AgentEvent, FaultCatalogItem } from '../types';
+import type { AgentEvent, FaultCatalogItem } from '../types.qa';
 
 export const FOUR_WEEK_MILESTONES = [
   {

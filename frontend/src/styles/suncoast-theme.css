@@ -1,0 +1,1546 @@
+/* =====================================================================
+ * SuncoastMath UI Theme Layer — Strictly scoped to :root[data-theme^="suncoast"]
+ * Covers both "suncoast" (阳光海岸白天) and "suncoast-dark" (海岸黑夜)
+ * Preserves Original Light (米纸白天) and Original Dark (暗炭黑夜) completely untouched!
+ * ===================================================================== */
+
+:root[data-theme^='suncoast'] h1,
+:root[data-theme^='suncoast'] h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+:root[data-theme^='suncoast'] h1 {
+  font-size: clamp(1.65rem, 2.3vw, 2.15rem);
+  line-height: 1.26;
+}
+
+:root[data-theme^='suncoast'] h2 {
+  font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+  line-height: 1.32;
+}
+
+:root[data-theme^='suncoast'] h3 {
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------
+ * 1. Floating Rounded Pill Topbar
+ * --------------------------------------------------------------------- */
+:root[data-theme^='suncoast'] .topbar {
+  height: auto;
+  padding: 12px var(--gutter) 4px;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+:root[data-theme^='suncoast'] .topbar--scrolled {
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+:root[data-theme^='suncoast'] .topbar__inner {
+  max-width: 1280px;
+  min-height: 60px;
+  height: auto;
+  padding: 6px 12px 6px 10px;
+  border-radius: 24px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface-translucent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-nav);
+  transition: box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+}
+
+:root[data-theme^='suncoast'] .topbar--scrolled .topbar__inner {
+  border-color: var(--color-border-strong);
+  box-shadow: 0 7px 0 rgba(31, 35, 64, 0.16);
+}
+
+:root[data-theme^='suncoast'] .brand {
+  gap: 9px;
+  padding: 2px 4px;
+  border-radius: 14px;
+}
+
+:root[data-theme^='suncoast'] .brand__mark {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--sc-deep);
+  color: #ffffff;
+  box-shadow: 0 3px 0 rgba(12, 92, 110, 0.45);
+}
+
+:root[data-theme^='suncoast'] .brand__name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .primary-tabs {
+  align-items: center;
+  height: auto;
+  gap: 3px;
+}
+
+:root[data-theme^='suncoast'] .primary-tab {
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-2);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+}
+
+:root[data-theme^='suncoast'] .primary-tab:hover {
+  background: var(--sc-butter);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .primary-tab[aria-selected='true'] {
+  background: var(--sc-yellow);
+  color: #1f2340;
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .primary-tab[aria-selected='true']:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .primary-tab[aria-selected='true']::after {
+  display: none;
+}
+
+:root[data-theme^='suncoast'] .topbar-search-btn,
+:root[data-theme^='suncoast'] .progress-widget,
+:root[data-theme^='suncoast'] .theme-cycle-btn {
+  height: 38px;
+  border-radius: 14px;
+  border: 2px solid var(--color-border);
+  background: var(--sc-cream);
+  color: var(--color-text);
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .theme-cycle-btn {
+  background: var(--sc-deep-soft);
+  border-color: color-mix(in srgb, var(--sc-deep) 40%, var(--color-border));
+  color: #0e6478;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--sc-deep) 28%, transparent);
+}
+
+:root[data-theme^='suncoast'] .topbar-search-btn:hover,
+:root[data-theme^='suncoast'] .progress-widget:hover,
+:root[data-theme^='suncoast'] .theme-cycle-btn:hover {
+  background: var(--sc-butter);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .topbar-search-btn:active,
+:root[data-theme^='suncoast'] .progress-widget:active,
+:root[data-theme^='suncoast'] .theme-cycle-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .kbd-hint {
+  border-radius: 8px;
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-weight: 600;
+  font-size: 11.5px;
+  padding: 1px 6px;
+}
+
+/* ---------------------------------------------------------------------
+ * 2. Tactile Suncoast Chunky Buttons
+ * --------------------------------------------------------------------- */
+:root[data-theme^='suncoast'] .btn,
+:root[data-theme^='suncoast'] .icon-btn {
+  border-radius: var(--radius-btn);
+  font-weight: 700;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+:root[data-theme^='suncoast'] .btn {
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+:root[data-theme^='suncoast'] .btn--sm {
+  min-height: 36px;
+  padding: 0 14px;
+}
+
+:root[data-theme^='suncoast'] .btn--xs {
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 11px;
+}
+
+:root[data-theme^='suncoast'] .btn--lg {
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 16px;
+  font-size: var(--text-15);
+}
+
+:root[data-theme^='suncoast'] .btn--primary {
+  background: var(--sc-yellow);
+  color: #1f2340;
+  border: 0;
+  box-shadow: var(--shadow-btn-yellow);
+}
+
+:root[data-theme^='suncoast'] .btn--primary:hover:not(:disabled) {
+  background: var(--sc-yellow-hover);
+  color: #1f2340;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .btn--primary:active:not(:disabled) {
+  background: var(--sc-yellow-pressed);
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .btn--secondary,
+:root[data-theme^='suncoast'] .btn--quiet {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  color: var(--color-text);
+  box-shadow: var(--shadow-btn-neutral);
+}
+
+:root[data-theme^='suncoast'] .btn--secondary:hover:not(:disabled),
+:root[data-theme^='suncoast'] .btn--quiet:hover:not(:disabled) {
+  background: var(--sc-cream);
+  border-color: var(--color-border-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--sc-btn-shade);
+}
+
+:root[data-theme^='suncoast'] .btn--secondary:active:not(:disabled),
+:root[data-theme^='suncoast'] .btn--quiet:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--sc-btn-shade);
+}
+
+:root[data-theme^='suncoast'] .btn--accent-outline {
+  background: var(--sc-deep-soft);
+  border: 2px solid color-mix(in srgb, var(--sc-deep) 40%, transparent);
+  color: var(--sc-deep);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--sc-deep) 24%, transparent);
+}
+
+:root[data-theme^='suncoast'] .btn--ghost {
+  border: 0;
+  border-radius: 12px;
+  font-weight: 600;
+  color: var(--color-text-2);
+}
+
+:root[data-theme^='suncoast'] .btn--ghost:hover:not(:disabled) {
+  background: var(--sc-butter);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .btn--success {
+  background: var(--sc-pastel-mint);
+  border: 0;
+  color: var(--color-text);
+  box-shadow: 0 4px 0 var(--sc-pastel-mint-shade);
+}
+
+:root[data-theme^='suncoast'] .btn--danger {
+  background: var(--sc-pastel-pink);
+  border: 0;
+  color: #7f1d3a;
+  box-shadow: 0 4px 0 var(--sc-pastel-pink-shade);
+}
+
+:root[data-theme^='suncoast'] .icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 3px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .icon-btn:hover:not(:disabled) {
+  background: var(--sc-butter);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .icon-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .icon-btn--xs {
+  box-shadow: none;
+  border: 0;
+  background: transparent;
+}
+
+:root[data-theme^='suncoast'] .icon-btn--active {
+  background: var(--sc-yellow);
+  border-color: var(--sc-yellow-shade);
+  color: #1f2340;
+  box-shadow: 0 3px 0 var(--sc-yellow-shade);
+}
+
+/* ---------------------------------------------------------------------
+ * 3. Badges, Chips, Tabs, Inputs & Segmented Controls
+ * --------------------------------------------------------------------- */
+:root[data-theme^='suncoast'] .badge,
+:root[data-theme^='suncoast'] .tag {
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-border);
+  background: var(--sc-cream);
+  color: var(--color-text-2);
+  font-weight: 700;
+  padding: 2px 10px;
+}
+
+:root[data-theme^='suncoast'] .badge--accent,
+:root[data-theme^='suncoast'] .tag--accent {
+  background: var(--sc-pastel-sky);
+  border-color: var(--sc-pastel-sky-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .badge--success,
+:root[data-theme^='suncoast'] .tag--ok {
+  background: var(--sc-pastel-mint);
+  border-color: var(--sc-pastel-mint-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .badge--error,
+:root[data-theme^='suncoast'] .tag--warn {
+  background: var(--sc-pastel-pink);
+  border-color: var(--sc-pastel-pink-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .badge--warning {
+  background: var(--sc-pastel-yellow);
+  border-color: var(--sc-pastel-yellow-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .badge--info {
+  background: var(--sc-pastel-lavender);
+  border-color: var(--sc-pastel-lavender-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .badge--ink {
+  background: #1f2340;
+  border-color: #1f2340;
+  color: #ffffff;
+}
+
+:root[data-theme^='suncoast'] .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 9999px;
+  background: #ff9a6b;
+  color: #1f2340;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+:root[data-theme^='suncoast'] .ft-badge {
+  border-radius: 9999px;
+  padding: 2px 10px;
+  font-weight: 700;
+}
+
+:root[data-theme^='suncoast'] .chip {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .chip:hover {
+  background: var(--sc-cream);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .chip--active {
+  background: var(--sc-yellow);
+  border-color: var(--sc-yellow-shade);
+  color: #1f2340;
+  box-shadow: 0 3px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .chip--sm {
+  min-height: 30px;
+  padding: 0 11px;
+}
+
+:root[data-theme^='suncoast'] .scroll-strip__arrow {
+  border-radius: 9999px;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-surface);
+  box-shadow: 0 3px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .scroll-strip__arrow:hover {
+  background: var(--sc-yellow);
+  border-color: var(--sc-yellow-shade);
+  color: #1f2340;
+}
+
+:root[data-theme^='suncoast'] .segmented {
+  padding: 4px;
+  border-radius: 16px;
+  border: 2px solid var(--color-border);
+  background: var(--sc-cream);
+  gap: 3px;
+}
+
+:root[data-theme^='suncoast'] .segmented__btn {
+  min-height: 32px;
+  padding: 0 13px;
+  border-radius: 11px;
+  font-weight: 700;
+}
+
+:root[data-theme^='suncoast'] .segmented__btn[aria-pressed='true'] {
+  background: var(--sc-yellow);
+  border-color: transparent;
+  color: #1f2340;
+  box-shadow: 0 2px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .subtabs-bar,
+:root[data-theme^='suncoast'] .cram-cat-bar {
+  border-bottom: 2px dashed var(--color-border);
+}
+
+:root[data-theme^='suncoast'] .underline-tab {
+  font-weight: 700;
+  padding: 11px 6px;
+}
+
+:root[data-theme^='suncoast'] .underline-tab[aria-selected='true'] {
+  color: var(--sc-deep);
+}
+
+:root[data-theme^='suncoast'] .underline-tab[aria-selected='true']::after {
+  height: 3.5px;
+  bottom: -2px;
+  border-radius: 9999px;
+  background: var(--sc-deep);
+}
+
+:root[data-theme^='suncoast'] .underline-tab__count {
+  border-radius: 9999px;
+  background: var(--sc-cream);
+  border: 1.5px solid var(--color-border);
+  font-weight: 700;
+}
+
+:root[data-theme^='suncoast'] .underline-tab[aria-selected='true'] .underline-tab__count {
+  background: var(--sc-yellow);
+  border-color: var(--sc-yellow-shade);
+  color: #1f2340;
+}
+
+:root[data-theme^='suncoast'] .search-field,
+:root[data-theme^='suncoast'] .select-input,
+:root[data-theme^='suncoast'] .textarea,
+:root[data-theme^='suncoast'] .combobox__trigger {
+  border-radius: 16px;
+  border: 2px solid var(--color-border);
+  background: var(--sc-cream);
+  box-shadow: none;
+}
+
+:root[data-theme^='suncoast'] .search-field--lg {
+  min-height: 50px;
+  padding: 0 16px;
+  border-radius: 18px;
+}
+
+:root[data-theme^='suncoast'] .search-field:focus-within,
+:root[data-theme^='suncoast'] .select-input:focus,
+:root[data-theme^='suncoast'] .textarea:focus,
+:root[data-theme^='suncoast'] .combobox__trigger:focus-visible {
+  background: var(--color-surface);
+  border-color: var(--sc-yellow);
+  box-shadow: 0 0 0 3px rgba(255, 216, 77, 0.35);
+}
+
+:root[data-theme^='suncoast'] .switch {
+  border-radius: 9999px;
+  background: var(--color-border-strong);
+}
+
+:root[data-theme^='suncoast'] .switch--on {
+  background: var(--sc-deep);
+}
+
+:root[data-theme^='suncoast'] .switch__thumb {
+  border-radius: 9999px;
+  box-shadow: 0 2px 0 rgba(31, 35, 64, 0.2);
+}
+
+:root[data-theme^='suncoast'] .check-pill {
+  border-radius: 9999px;
+  border: 2px solid var(--color-border);
+  font-weight: 700;
+  padding: 4px 12px;
+}
+
+:root[data-theme^='suncoast'] .check-pill__box {
+  border-radius: 6px;
+}
+
+:root[data-theme^='suncoast'] .check-pill--checked {
+  background: var(--sc-pastel-mint);
+  border-color: var(--sc-pastel-mint-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .check-pill--checked .check-pill__box {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+:root[data-theme^='suncoast'] .toast-notice {
+  border-radius: 16px;
+  background: #1f2340;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 5px 0 #0b0c1c;
+}
+
+/* ---------------------------------------------------------------------
+ * 4. Home Dashboard — Suncoast Hero, Masking Tape, Colorful KPI Strip & Pastel Bento
+ * --------------------------------------------------------------------- */
+:root[data-theme^='suncoast'] .hero-panel {
+  position: relative;
+  padding: 28px 28px 24px;
+  border-radius: 28px;
+  border: 2px solid var(--color-border);
+  background: linear-gradient(135deg, #dcf3f9 0%, #fff1cc 54%, #ffe5eb 100%);
+  box-shadow: 0 8px 0 var(--sc-shade);
+  overflow: visible;
+  gap: 22px;
+}
+
+:root[data-theme^='suncoast'] .hero-panel__note {
+  position: relative;
+  padding: 28px 28px 22px;
+  border-radius: 24px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  box-shadow: 0 8px 0 rgba(31, 35, 64, 0.12);
+}
+
+:root[data-theme^='suncoast'] .hero-panel__tape {
+  display: block;
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 96px;
+  height: 20px;
+  border-radius: 4px;
+  background: rgba(255, 216, 77, 0.82);
+  box-shadow: 0 2px 0 rgba(217, 174, 30, 0.25);
+  pointer-events: none;
+}
+
+:root[data-theme^='suncoast'] .hero-panel__title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.1vw, 40px);
+  font-weight: 400;
+  line-height: 1.26;
+  letter-spacing: 0.015em;
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .hero-panel__hl {
+  color: var(--sc-hl);
+}
+
+:root[data-theme^='suncoast'] .hero-panel__lead {
+  margin-top: 8px;
+  font-size: var(--text-15);
+  line-height: 1.72;
+  color: var(--color-text-2);
+}
+
+:root[data-theme^='suncoast'] .hero-panel__details {
+  border-radius: 16px;
+  border: 2px dashed var(--color-border);
+  background: var(--sc-cream);
+}
+
+:root[data-theme^='suncoast'] .hero-panel .kpi-grid {
+  background: var(--color-surface);
+  border-radius: 24px;
+  border: 2px solid var(--color-border);
+  box-shadow: 0 7px 0 var(--sc-shade);
+  padding: 14px 6px;
+  gap: 0;
+}
+
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile {
+  background: transparent;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+  padding: 8px 16px;
+  justify-content: center;
+}
+
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile + .kpi-tile {
+  border-left: 2px dashed var(--color-border);
+  border-radius: 0;
+}
+
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile--interactive:hover {
+  background: var(--sc-cream);
+  transform: none;
+  box-shadow: none;
+}
+
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  border: 0;
+}
+
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile:nth-child(1) .kpi-tile__icon {
+  background: var(--sc-pastel-sky);
+  color: #136880;
+}
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile:nth-child(2) .kpi-tile__icon {
+  background: var(--sc-pastel-peach);
+  color: #c24124;
+}
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile:nth-child(3) .kpi-tile__icon {
+  background: var(--sc-pastel-mint);
+  color: #1f7a50;
+}
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile:nth-child(4) .kpi-tile__icon {
+  background: var(--sc-pastel-lavender);
+  color: #5b3fb0;
+}
+
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile__val {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile:nth-child(1) .kpi-tile__val { color: #1a8fa6; }
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile:nth-child(2) .kpi-tile__val { color: #d9573a; }
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile:nth-child(3) .kpi-tile__val { color: #2f9a68; }
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile:nth-child(4) .kpi-tile__val { color: #7457d0; }
+
+:root[data-theme^='suncoast'] .hero-panel .kpi-tile__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-2);
+}
+
+:root[data-theme^='suncoast'] .module-grid {
+  margin-top: calc(-1 * var(--space-4));
+  gap: 18px;
+}
+
+:root[data-theme^='suncoast'] .module-card {
+  padding: 22px;
+  border-radius: 26px;
+  border: 0;
+  color: var(--color-text);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+:root[data-theme^='suncoast'] .module-card:nth-child(1) {
+  background: var(--sc-pastel-yellow);
+  box-shadow: 0 7px 0 var(--sc-pastel-yellow-shade);
+}
+:root[data-theme^='suncoast'] .module-card:nth-child(2) {
+  background: var(--sc-pastel-sky);
+  box-shadow: 0 7px 0 var(--sc-pastel-sky-shade);
+}
+:root[data-theme^='suncoast'] .module-card:nth-child(3) {
+  background: var(--sc-pastel-mint);
+  box-shadow: 0 7px 0 var(--sc-pastel-mint-shade);
+}
+:root[data-theme^='suncoast'] .module-card:nth-child(4) {
+  background: var(--sc-pastel-lavender);
+  box-shadow: 0 7px 0 var(--sc-pastel-lavender-shade);
+}
+
+:root[data-theme^='suncoast'] .module-card:hover {
+  transform: translateY(-3px);
+  border-color: transparent;
+}
+:root[data-theme^='suncoast'] .module-card:nth-child(1):hover { box-shadow: 0 10px 0 var(--sc-pastel-yellow-shade); }
+:root[data-theme^='suncoast'] .module-card:nth-child(2):hover { box-shadow: 0 10px 0 var(--sc-pastel-sky-shade); }
+:root[data-theme^='suncoast'] .module-card:nth-child(3):hover { box-shadow: 0 10px 0 var(--sc-pastel-mint-shade); }
+:root[data-theme^='suncoast'] .module-card:nth-child(4):hover { box-shadow: 0 10px 0 var(--sc-pastel-lavender-shade); }
+
+:root[data-theme^='suncoast'] .module-card__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.82);
+  color: #1f2340;
+  box-shadow: 0 3px 0 rgba(31, 35, 64, 0.1);
+}
+
+:root[data-theme^='suncoast'] .module-card:hover .module-card__icon {
+  background: #1f2340;
+  color: #ffd84d;
+}
+
+:root[data-theme^='suncoast'] .module-card .badge {
+  background: rgba(255, 255, 255, 0.88);
+  border: 0;
+  color: #1f2340;
+}
+
+:root[data-theme^='suncoast'] .module-card__title {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 400;
+  margin-top: 6px;
+}
+
+:root[data-theme^='suncoast'] .module-card__desc {
+  color: var(--color-text-2);
+  font-size: 13.5px;
+}
+
+:root[data-theme^='suncoast'] .module-card__go {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .cram-home-banner {
+  padding: 24px 26px;
+  border-radius: 26px;
+  border: 2px solid var(--color-border);
+  border-left: 2px solid var(--color-border);
+  background: linear-gradient(120deg, #ffe4ec 0%, #fff1c7 52%, #fff6e6 100%);
+  box-shadow: 0 8px 0 var(--sc-shade);
+  outline: 2px dashed rgba(31, 35, 64, 0.1);
+  outline-offset: -10px;
+}
+
+:root[data-theme^='suncoast'] .ft-home-banner {
+  padding: 24px 26px;
+  border-radius: 26px;
+  border: 2px solid var(--color-border);
+  background: linear-gradient(120deg, #dff5fa 0%, #fff8ec 60%, #ffffff 100%);
+  box-shadow: 0 8px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .cram-home-banner__title,
+:root[data-theme^='suncoast'] .ft-home-banner__title,
+:root[data-theme^='suncoast'] .fw-section__title,
+:root[data-theme^='suncoast'] .cram-group__title,
+:root[data-theme^='suncoast'] .section-label {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+:root[data-theme^='suncoast'] .cram-home-banner__title,
+:root[data-theme^='suncoast'] .ft-home-banner__title {
+  font-size: clamp(20px, 2vw, 24px);
+}
+
+:root[data-theme^='suncoast'] .fw-section__title,
+:root[data-theme^='suncoast'] .cram-group__title {
+  font-size: clamp(22px, 2.2vw, 26px);
+}
+
+:root[data-theme^='suncoast'] .section-label {
+  font-size: 22px;
+}
+
+:root[data-theme^='suncoast'] .fw-section__title::before,
+:root[data-theme^='suncoast'] .cram-group__title::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  border-radius: 9999px;
+  background: var(--sc-deep);
+  box-shadow: 0 0 0 4px var(--sc-deep-soft);
+  vertical-align: middle;
+  transform: translateY(-2px);
+}
+
+/* ---------------------------------------------------------------------
+ * 5. Cards, Reading Areas, Quiz Options, Answer Sheet & Modals
+ * --------------------------------------------------------------------- */
+:root[data-theme^='suncoast'] .surface-card,
+:root[data-theme^='suncoast'] .role-card,
+:root[data-theme^='suncoast'] .blueprint-card,
+:root[data-theme^='suncoast'] .shortcut-card,
+:root[data-theme^='suncoast'] .material-card,
+:root[data-theme^='suncoast'] .cram-card,
+:root[data-theme^='suncoast'] .cram-progress-banner,
+:root[data-theme^='suncoast'] .cram-toolbar,
+:root[data-theme^='suncoast'] .sheet-card,
+:root[data-theme^='suncoast'] .result-card,
+:root[data-theme^='suncoast'] .cheat-card,
+:root[data-theme^='suncoast'] .dashboard-panel__chart,
+:root[data-theme^='suncoast'] .resume-strip,
+:root[data-theme^='suncoast'] .mastery-map-card,
+:root[data-theme^='suncoast'] .mm-shell,
+:root[data-theme^='suncoast'] .side-rail,
+:root[data-theme^='suncoast'] .ft-card,
+:root[data-theme^='suncoast'] .ft-topic-card,
+:root[data-theme^='suncoast'] .ft-weight-banner,
+:root[data-theme^='suncoast'] .ft-callout,
+:root[data-theme^='suncoast'] .weak-analysis-card,
+:root[data-theme^='suncoast'] .exam-plan-card,
+:root[data-theme^='suncoast'] .kpi-tile {
+  border-radius: var(--radius-card);
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+:root[data-theme^='suncoast'] .shortcut-card:hover,
+:root[data-theme^='suncoast'] .material-card:hover,
+:root[data-theme^='suncoast'] .blueprint-card:hover,
+:root[data-theme^='suncoast'] .result-card:hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .mm-shell,
+:root[data-theme^='suncoast'] .mm-canvas {
+  background-color: #fffdf8;
+}
+
+:root[data-theme^='suncoast'] .mm-floating-toolbar {
+  border-radius: 16px;
+  border: 2px solid var(--color-border);
+  box-shadow: 0 4px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .role-card--question {
+  background: var(--color-surface-paper);
+  border: 2px solid var(--color-border-strong);
+  box-shadow: 0 6px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .role-card--question .exam-rich,
+:root[data-theme^='suncoast'] .role-card--question .stem-body,
+:root[data-theme^='suncoast'] .textbook-quote-body {
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  line-height: 1.92;
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .role-card--guide {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-left: 5px solid var(--sc-deep);
+}
+
+:root[data-theme^='suncoast'] .role-card--answer {
+  background: var(--color-success-soft);
+  border: 2px solid var(--color-success-border);
+  box-shadow: 0 6px 0 var(--sc-pastel-mint-shade);
+}
+
+:root[data-theme^='suncoast'] .role-card--textbook {
+  background: var(--color-textbook-bg);
+  border: 2px solid var(--color-textbook-border);
+  box-shadow: 0 5px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .folio-quote-head {
+  border-bottom: 2px dashed var(--color-border);
+}
+
+:root[data-theme^='suncoast'] .folio-index-pill,
+:root[data-theme^='suncoast'] .folio-page-pill,
+:root[data-theme^='suncoast'] .folio-priority-pill,
+:root[data-theme^='suncoast'] .folio-topic-pill,
+:root[data-theme^='suncoast'] .folio-copy-btn,
+:root[data-theme^='suncoast'] .folio-card-link {
+  border-radius: 9999px;
+}
+
+:root[data-theme^='suncoast'] .folio-index-pill {
+  background: #1f2340;
+  border-color: #1f2340;
+  color: #ffd84d;
+}
+
+:root[data-theme^='suncoast'] .verbatim-mark {
+  background: linear-gradient(180deg, rgba(255, 229, 143, 0.42) 0%, rgba(255, 216, 77, 0.82) 100%);
+  border-bottom: 2px solid var(--sc-hl);
+  border-radius: 6px;
+  padding: 1px 6px;
+  color: var(--color-textbook-mark-ink);
+}
+
+:root[data-theme^='suncoast'] .cram-card--memorized {
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
+  border-left: 2px solid var(--color-success-border);
+  box-shadow: 0 6px 0 var(--sc-pastel-mint-shade);
+}
+
+:root[data-theme^='suncoast'] .cram-card__prompt {
+  border-radius: 14px;
+  border: 2px dashed var(--color-border-strong);
+  background: var(--sc-cream);
+}
+
+:root[data-theme^='suncoast'] .cram-card__prompt-tag {
+  border-radius: 9999px;
+  background: #1f2340;
+  color: #ffd84d;
+  padding: 2px 9px;
+}
+
+:root[data-theme^='suncoast'] .cram-check-pill {
+  border-radius: 9999px;
+  border: 2px solid var(--color-border);
+  background: var(--sc-cream);
+}
+
+:root[data-theme^='suncoast'] .cram-check-pill--done {
+  background: var(--sc-pastel-mint);
+  border-color: var(--sc-pastel-mint-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .cram-group__head {
+  border-bottom: 2px dashed var(--color-border);
+}
+
+:root[data-theme^='suncoast'] .option-card {
+  border-radius: 16px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 4px 0 var(--sc-shade);
+  padding: 13px 16px;
+}
+
+:root[data-theme^='suncoast'] .option-card:hover:not(:disabled) {
+  border-color: var(--sc-yellow-shade);
+  background: var(--sc-cream);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .option-card:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .option-card__bubble {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 2px solid var(--color-border-strong);
+  background: var(--sc-cream);
+}
+
+:root[data-theme^='suncoast'] .option-card--selected {
+  border-color: #1f2340;
+  background: var(--sc-butter);
+  box-shadow: 0 4px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .option-card--selected .option-card__bubble {
+  background: #1f2340;
+  border-color: #1f2340;
+  color: #ffd84d;
+}
+
+:root[data-theme^='suncoast'] .option-card--correct {
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+  box-shadow: 0 4px 0 var(--sc-pastel-mint-shade);
+}
+
+:root[data-theme^='suncoast'] .option-card--correct .option-card__bubble {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: #ffffff;
+}
+
+:root[data-theme^='suncoast'] .option-card--wrong {
+  border-color: var(--color-error);
+  background: var(--color-error-soft);
+  box-shadow: 0 4px 0 var(--sc-pastel-pink-shade);
+}
+
+:root[data-theme^='suncoast'] .option-card--wrong .option-card__bubble {
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: #ffffff;
+}
+
+:root[data-theme^='suncoast'] .option-lock-bar {
+  border-radius: 14px;
+  border: 2px dashed var(--color-border-strong);
+  background: var(--sc-cream);
+}
+
+:root[data-theme^='suncoast'] .quiz-nav-footer {
+  border-top: 2px dashed var(--color-border);
+}
+
+:root[data-theme^='suncoast'] .sheet-cell {
+  border-radius: 11px;
+  border: 2px solid var(--color-border);
+  background: var(--sc-cream);
+  font-weight: 700;
+}
+
+:root[data-theme^='suncoast'] .sheet-cell:hover {
+  border-color: var(--color-border-strong);
+  background: var(--sc-butter);
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--active {
+  outline: 0;
+  border-color: var(--color-text);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 0 0 3px var(--sc-butter);
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--ok {
+  background: var(--sc-pastel-mint);
+  border-color: var(--sc-pastel-mint-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--wrong {
+  background: var(--sc-pastel-pink);
+  border-color: var(--sc-pastel-pink-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--fuzzy {
+  background: var(--sc-pastel-yellow);
+  border-color: var(--sc-pastel-yellow-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--picked {
+  background: var(--sc-pastel-sky);
+  border-color: var(--sc-pastel-sky-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--reinf-retry {
+  border: 2px solid #b36e06;
+  background: #f4ba46;
+  color: #261400;
+  font-weight: 800;
+  box-shadow: 0 2px 0 #c47a0b;
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--reinf-retry:hover {
+  background: #eca92a;
+  border-color: #8f5602;
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--reinf-rel {
+  border: 2px dashed #5baec9;
+  background: #e4f5fb;
+  color: #134b60;
+  font-weight: 700;
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--reinf-rel:hover {
+  background: #d1eef9;
+  border-color: #2d8aa8;
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--reinforce.sheet-cell--ok {
+  border-style: solid;
+  background: var(--sc-pastel-mint);
+  border-color: var(--sc-pastel-mint-shade);
+  color: var(--color-text);
+  box-shadow: none;
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--reinforce.sheet-cell--wrong {
+  border-style: solid;
+  background: var(--sc-pastel-pink);
+  border-color: var(--sc-pastel-pink-shade);
+  color: var(--color-text);
+  box-shadow: none;
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--reinforce.sheet-cell--active {
+  border-style: solid;
+  border-color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .badge--reinf-retry {
+  background: #f4ba46;
+  border-color: #b36e06;
+  color: #261400;
+}
+
+:root[data-theme^='suncoast'] .badge--reinf-rel {
+  background: #e4f5fb;
+  border-color: #5baec9;
+  color: #134b60;
+}
+
+:root[data-theme^='suncoast'] .sheet-legend__dot--reinf-retry {
+  background: #f4ba46;
+  border: 1.5px solid #b36e06;
+  color: #261400;
+}
+
+:root[data-theme^='suncoast'] .sheet-legend__dot--reinf-rel {
+  background: #e4f5fb;
+  border: 1.5px dashed #5baec9;
+  color: #134b60;
+}
+
+:root[data-theme^='suncoast'] .reinforce-banner {
+  border-radius: 18px;
+  border: 2px solid var(--color-warning-border);
+  border-left: 5px solid var(--color-warning);
+  box-shadow: 0 5px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .wrong-redo-banner {
+  border-color: color-mix(in srgb, var(--sc-deep) 45%, var(--color-border));
+  border-left-color: var(--sc-deep);
+  background: var(--sc-deep-soft);
+}
+
+:root[data-theme^='suncoast'] .sheet-cell__dot {
+  border-radius: 9999px;
+}
+
+:root[data-theme^='suncoast'] .sheet-legend__dot {
+  border-radius: 6px;
+}
+
+:root[data-theme^='suncoast'] .viewer-modal,
+:root[data-theme^='suncoast'] .palette-modal,
+:root[data-theme^='suncoast'] .shortcuts-modal,
+:root[data-theme^='suncoast'] .tip-popover,
+:root[data-theme^='suncoast'] .combobox__menu {
+  border-radius: var(--radius-modal);
+  border: 2px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+}
+
+:root[data-theme^='suncoast'] .callout {
+  border-radius: 16px;
+  border-width: 2px;
+}
+
+:root[data-theme^='suncoast'] .empty-state {
+  border-radius: 24px;
+  border: 2px dashed var(--color-border-strong);
+}
+
+:root[data-theme^='suncoast'] .empty-state__icon {
+  border-radius: 16px;
+  background: var(--sc-butter);
+  color: #1f2340;
+}
+
+:root[data-theme^='suncoast'] .rail-item,
+:root[data-theme^='suncoast'] .list-item,
+:root[data-theme^='suncoast'] .card-nav-item {
+  border-radius: 14px;
+}
+
+:root[data-theme^='suncoast'] .data-table-wrap,
+:root[data-theme^='suncoast'] .table-wrap {
+  border-radius: 18px;
+  border: 2px solid var(--color-border);
+  overflow: hidden;
+}
+
+:root[data-theme^='suncoast'] .data-table thead th {
+  background: var(--sc-cream);
+  border-bottom: 2px solid var(--color-border);
+}
+
+/* Switch to concise 2-char tabs below 1480px in Suncoast mode so 7 tabs + SRS + 3-way UI button never overflow */
+@media (max-width: 1480px) {
+  :root[data-theme^='suncoast'] .primary-tab__full {
+    display: none;
+  }
+  :root[data-theme^='suncoast'] .primary-tab__short {
+    display: inline;
+  }
+  :root[data-theme^='suncoast'] .primary-tab {
+    padding: 0 9px;
+  }
+}
+
+@media (max-width: 1024px) {
+  :root[data-theme^='suncoast'] .hero-panel .kpi-grid {
+    padding: 8px;
+    gap: 8px;
+  }
+  :root[data-theme^='suncoast'] .hero-panel .kpi-tile + .kpi-tile {
+    border-left: 0;
+  }
+  :root[data-theme^='suncoast'] .hero-panel .kpi-tile {
+    border: 2px dashed var(--color-border);
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root[data-theme^='suncoast'] {
+    --banner-height: 66px;
+  }
+  :root[data-theme^='suncoast'] .topbar {
+    padding: 8px 10px 2px;
+  }
+  :root[data-theme^='suncoast'] .topbar__inner {
+    min-height: 50px;
+    padding: 5px 8px;
+    gap: 6px;
+    border-radius: 18px;
+  }
+  :root[data-theme^='suncoast'] .topbar__actions {
+    gap: 5px;
+  }
+  :root[data-theme^='suncoast'] .topbar-search-btn,
+  :root[data-theme^='suncoast'] .progress-widget,
+  :root[data-theme^='suncoast'] .theme-cycle-btn {
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 12px;
+  }
+  :root[data-theme^='suncoast'] .topbar .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+  :root[data-theme^='suncoast'] .brand__mark {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 9px;
+  }
+  :root[data-theme^='suncoast'] .brand__name {
+    font-size: 15px;
+  }
+  :root[data-theme^='suncoast'] .hero-panel {
+    padding: 16px;
+    border-radius: 22px;
+  }
+  :root[data-theme^='suncoast'] .hero-panel__note {
+    padding: 20px 16px 16px;
+    border-radius: 18px;
+  }
+  :root[data-theme^='suncoast'] .hero-panel .kpi-tile__val {
+    font-size: 24px;
+  }
+  :root[data-theme^='suncoast'] .module-card {
+    padding: 16px;
+    border-radius: 20px;
+  }
+  :root[data-theme^='suncoast'] .module-card__title {
+    font-size: 18px;
+  }
+  :root[data-theme^='suncoast'] .mobile-bottom-nav {
+    border-top: 2px solid var(--color-border);
+    background: var(--color-surface-translucent);
+  }
+  :root[data-theme^='suncoast'] .mobile-bottom-nav__btn[aria-selected='true'] {
+    color: var(--sc-deep);
+    font-weight: 700;
+  }
+  :root[data-theme^='suncoast'] .viewer-modal {
+    border-radius: 0;
+    border: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  :root[data-theme^='suncoast'] .theme-cycle-btn {
+    width: 34px;
+    padding: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------
+ * 6. Coastal Twilight Overrides — :root[data-theme="suncoast-dark"]
+ * --------------------------------------------------------------------- */
+:root[data-theme='suncoast-dark'] .topbar--scrolled .topbar__inner {
+  border-color: var(--color-border-strong);
+  box-shadow: 0 7px 0 rgba(5, 6, 14, 0.78);
+}
+
+:root[data-theme='suncoast-dark'] .brand__mark {
+  background: #14829a;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #0a4654;
+}
+
+:root[data-theme='suncoast-dark'] .theme-cycle-btn {
+  background: rgba(92, 200, 223, 0.16);
+  border-color: rgba(92, 200, 223, 0.42);
+  color: #7cd5ec;
+  box-shadow: 0 3px 0 rgba(5, 6, 14, 0.6);
+}
+
+:root[data-theme='suncoast-dark'] .theme-cycle-btn:hover {
+  background: rgba(255, 216, 77, 0.2);
+  border-color: rgba(255, 216, 77, 0.55);
+  color: #ffe891;
+}
+
+:root[data-theme='suncoast-dark'] .hero-panel {
+  background: linear-gradient(135deg, #1b3048 0%, #26254a 55%, #342445 100%);
+  box-shadow: 0 8px 0 #080916;
+}
+
+:root[data-theme='suncoast-dark'] .hero-panel__note {
+  box-shadow: 0 8px 0 rgba(5, 6, 14, 0.65);
+}
+
+:root[data-theme='suncoast-dark'] .hero-panel__tape {
+  background: rgba(255, 216, 77, 0.78);
+  box-shadow: 0 2px 0 rgba(5, 6, 14, 0.45);
+}
+
+:root[data-theme='suncoast-dark'] .hero-panel .kpi-tile:nth-child(1) .kpi-tile__icon {
+  color: #6ad3e8;
+}
+:root[data-theme='suncoast-dark'] .hero-panel .kpi-tile:nth-child(2) .kpi-tile__icon {
+  color: #ff947c;
+}
+:root[data-theme='suncoast-dark'] .hero-panel .kpi-tile:nth-child(3) .kpi-tile__icon {
+  color: #7ce0ae;
+}
+:root[data-theme='suncoast-dark'] .hero-panel .kpi-tile:nth-child(4) .kpi-tile__icon {
+  color: #baa8ff;
+}
+
+:root[data-theme='suncoast-dark'] .hero-panel .kpi-tile:nth-child(1) .kpi-tile__val {
+  color: #6ad3e8;
+}
+:root[data-theme='suncoast-dark'] .hero-panel .kpi-tile:nth-child(2) .kpi-tile__val {
+  color: #ff947c;
+}
+:root[data-theme='suncoast-dark'] .hero-panel .kpi-tile:nth-child(3) .kpi-tile__val {
+  color: #7ce0ae;
+}
+:root[data-theme='suncoast-dark'] .hero-panel .kpi-tile:nth-child(4) .kpi-tile__val {
+  color: #baa8ff;
+}
+
+:root[data-theme='suncoast-dark'] .module-card__icon {
+  background: rgba(20, 22, 41, 0.58);
+  color: #f2f0fc;
+  box-shadow: 0 3px 0 rgba(5, 6, 14, 0.48);
+}
+
+:root[data-theme='suncoast-dark'] .module-card:hover .module-card__icon {
+  background: #ffd84d;
+  color: #141629;
+}
+
+:root[data-theme='suncoast-dark'] .module-card .badge {
+  background: rgba(20, 22, 41, 0.52);
+  color: #f2f0fc;
+}
+
+:root[data-theme='suncoast-dark'] .cram-home-banner {
+  background: linear-gradient(120deg, #352137 0%, #312c46 52%, #20233d 100%);
+  outline-color: rgba(242, 240, 252, 0.12);
+}
+
+:root[data-theme='suncoast-dark'] .ft-home-banner {
+  background: linear-gradient(120deg, #1b3146 0%, #232744 65%, #1d2038 100%);
+}
+
+:root[data-theme='suncoast-dark'] .badge--ink,
+:root[data-theme='suncoast-dark'] .folio-index-pill,
+:root[data-theme='suncoast-dark'] .cram-card__prompt-tag {
+  background: #ffd84d;
+  border-color: #ffd84d;
+  color: #141629;
+}
+
+:root[data-theme='suncoast-dark'] .verbatim-mark {
+  background: linear-gradient(180deg, rgba(255, 216, 77, 0.2) 0%, rgba(255, 216, 77, 0.34) 100%);
+  border-bottom-color: #ffd84d;
+  color: #fff8e6;
+}
+
+:root[data-theme='suncoast-dark'] .toast-notice {
+  background: #ffd84d;
+  color: #141629;
+  box-shadow: 0 5px 0 #b88f0c;
+}
+
+:root[data-theme='suncoast-dark'] .btn--danger {
+  color: #ffd3de;
+}
+
+:root[data-theme='suncoast-dark'] .option-card--selected {
+  border-color: var(--sc-yellow);
+  background: var(--sc-butter);
+}
+
+:root[data-theme='suncoast-dark'] .option-card--selected .option-card__bubble {
+  background: var(--sc-yellow);
+  border-color: var(--sc-yellow);
+  color: #141629;
+}
+
+:root[data-theme='suncoast-dark'] .sheet-cell--active {
+  border-color: var(--sc-yellow);
+  box-shadow: 0 0 0 3px rgba(255, 216, 77, 0.24);
+}
+
+:root[data-theme='suncoast-dark'] .sheet-cell--reinf-retry {
+  border-color: #f6b93b;
+  background: #87500a;
+  color: #fff7df;
+  box-shadow: 0 2px 0 #422402;
+}
+
+:root[data-theme='suncoast-dark'] .sheet-cell--reinf-retry:hover {
+  background: #9f5f0e;
+}
+
+:root[data-theme='suncoast-dark'] .sheet-cell--reinf-rel {
+  border-color: rgba(92, 200, 223, 0.56);
+  background: rgba(92, 200, 223, 0.14);
+  color: #b4e9f7;
+}
+
+:root[data-theme='suncoast-dark'] .sheet-cell--reinf-rel:hover {
+  background: rgba(92, 200, 223, 0.24);
+}
+
+:root[data-theme='suncoast-dark'] .badge--reinf-retry,
+:root[data-theme='suncoast-dark'] .sheet-legend__dot--reinf-retry {
+  background: #87500a;
+  border-color: #f6b93b;
+  color: #fff7df;
+}
+
+:root[data-theme='suncoast-dark'] .badge--reinf-rel,
+:root[data-theme='suncoast-dark'] .sheet-legend__dot--reinf-rel {
+  background: rgba(92, 200, 223, 0.16);
+  border-color: rgba(92, 200, 223, 0.56);
+  color: #b4e9f7;
+}
+
+:root[data-theme='suncoast-dark'] .empty-state__icon {
+  background: var(--sc-butter);
+  color: var(--sc-yellow);
+}
+
+@media print {
+  :root[data-theme^='suncoast'] body,
+  :root[data-theme^='suncoast'] .app-shell {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  :root[data-theme^='suncoast'] .surface-card,
+  :root[data-theme^='suncoast'] .role-card,
+  :root[data-theme^='suncoast'] .blueprint-card,
+  :root[data-theme^='suncoast'] .cram-card,
+  :root[data-theme^='suncoast'] .cheat-card,
+  :root[data-theme^='suncoast'] .hero-panel,
+  :root[data-theme^='suncoast'] .hero-panel__note,
+  :root[data-theme^='suncoast'] .module-card,
+  :root[data-theme^='suncoast'] .badge,
+  :root[data-theme^='suncoast'] .btn {
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    outline: none !important;
+  }
+  :root[data-theme^='suncoast'] .hero-panel__tape,
+  :root[data-theme^='suncoast'] .fw-section__title::before,
+  :root[data-theme^='suncoast'] .cram-group__title::before {
+    display: none !important;
+  }
+  :root[data-theme^='suncoast'] h1,
+  :root[data-theme^='suncoast'] h2,
+  :root[data-theme^='suncoast'] .fw-section__title,
+  :root[data-theme^='suncoast'] .cram-group__title {
+    font-family: var(--font-sans) !important;
+    font-weight: 700 !important;
+  }
+}

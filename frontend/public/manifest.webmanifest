@@ -1,0 +1,25 @@
+{
+  "name": "飞触学习 · 具身智能拍片机器人个人总括工作台",
+  "short_name": "飞触学习",
+  "description": "飞触科技 309 方向二具身智能拍片机器人个人学习与研发总括站：矢量思维导图、课程学习计划、公式协议专题、速背打卡、学长追问精讲、循环刷题、加密本地资料检索与工程实战台。",
+  "start_url": "/filming-robot-qa-studio/",
+  "scope": "/filming-robot-qa-studio/",
+  "display": "standalone",
+  "background_color": "#FFF6E6",
+  "theme_color": "#14829A",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/filming-robot-qa-studio/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/filming-robot-qa-studio/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

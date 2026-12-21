@@ -22,14 +22,9 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import {
-  ALL_SLIDE_QAS,
-  DATA_PROVENANCE_TABLE,
-  GLOSSARY_TERMS,
-  REPORT_SLIDES,
-  type ProvenanceLevel,
-  type SlideQAItem,
-} from '../data/reportReferenceData';
+import type { ProvenanceLevel, SlideQAItem } from '../types.qa';
+import { getDecryptedQaBundle } from '../utils/vaultRuntimeStore';
+import { fetchEncryptedBlobUrl } from '../utils/vaultCrypto';
 
 interface Props {
   onToast: (msg: string) => void;
@@ -64,10 +59,41 @@ const QA_TAG_OPTIONS: Array<{ id: QaTagFilter; label: string }> = [
 ];
 
 export function ReportSlidesGuideView({ onToast }: Props) {
+  const qa = getDecryptedQaBundle();
+  const REPORT_SLIDES = qa?.reportSlides ?? [];
+  const GLOSSARY_TERMS = qa?.glossaryTerms ?? [];
+  const DATA_PROVENANCE_TABLE = qa?.dataProvenanceTable ?? [];
+  const ALL_SLIDE_QAS = qa?.allSlideQas ?? [];
+
   const [mode, setMode] = useState<GuideMode>('slides');
   const [slideIdx, setSlideIdx] = useState<number>(0);
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
   const [openQaIds, setOpenQaIds] = useState<Record<string, boolean>>({});
+  const [slideBlobUrls, setSlideBlobUrls] = useState<Record<number, string>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    REPORT_SLIDES.forEach((s) => {
+      const p = s.imagePath;
+      if (p.endsWith('.enc') || p.includes('vault/')) {
+        void fetchEncryptedBlobUrl(p, 'image/jpeg').then((url) => {
+          if (!cancelled) {
+            setSlideBlobUrls((prev) => (prev[s.slideNum] === url ? prev : { ...prev, [s.slideNum]: url }));
+          }
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [REPORT_SLIDES]);
+
+  const resolveSlideSrc = (slideNum: number, rawPath: string) => {
+    if (rawPath.endsWith('.enc') || rawPath.includes('vault/')) {
+      return slideBlobUrls[slideNum] ?? '';
+    }
+    return rawPath;
+  };
 
   // Glossary filter state
   const [glossQuery, setGlossQuery] = useState<string>('');
@@ -258,7 +284,7 @@ export function ReportSlidesGuideView({ onToast }: Props) {
                     onClick={() => setSlideIdx(idx)}
                   >
                     <div className="ppt-thumb__imgwrap">
-                      <img src={s.imagePath} alt={`第 ${s.slideNum} 页预览`} loading="lazy" />
+                      <img src={resolveSlideSrc(s.slideNum, s.imagePath)} alt={`第 ${s.slideNum} 页预览`} loading="lazy" />
                       <span className="ppt-thumb__num mono">{String(s.slideNum).padStart(2, '0')}</span>
                     </div>
                     <span className="ppt-thumb__title">{s.title}</span>
@@ -297,7 +323,7 @@ export function ReportSlidesGuideView({ onToast }: Props) {
                 title="点击放大查看全页细节"
               >
                 <img
-                  src={activeSlide.imagePath}
+                  src={resolveSlideSrc(activeSlide.slideNum, activeSlide.imagePath)}
                   alt={`${activeSlide.pageLabel} ${activeSlide.title}`}
                 />
                 <span className="ppt-slide-frame__hint">
@@ -843,7 +869,7 @@ export function ReportSlidesGuideView({ onToast }: Props) {
             </div>
             <img
               className="ppt-lightbox__img"
-              src={activeSlide.imagePath}
+              src={resolveSlideSrc(activeSlide.slideNum, activeSlide.imagePath)}
               alt={`${activeSlide.pageLabel} 高清大图`}
             />
           </div>

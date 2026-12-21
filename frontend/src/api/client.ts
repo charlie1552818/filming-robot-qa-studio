@@ -5,7 +5,8 @@ import type {
   StateMachineReport,
   StateMachineViolation,
   StudioDataset,
-} from '../types';
+} from '../types.qa';
+import { getDecryptedQaBundle } from '../utils/vaultRuntimeStore';
 
 export const DEFAULT_BACKEND_URL = 'http://127.0.0.1:8788';
 
@@ -40,12 +41,11 @@ export async function loadStudioDataset(
       // fallback to static demo
     }
   }
-  const res = await fetch('./demo-summary.json');
-  if (!res.ok) {
-    throw new Error('无法加载 demo-summary.json');
+  const qa = getDecryptedQaBundle();
+  if (qa?.studioDataset) {
+    return { dataset: qa.studioDataset, source: 'static-demo' };
   }
-  const dataset = (await res.json()) as StudioDataset;
-  return { dataset, source: 'static-demo' };
+  throw new Error('加密评测数据集尚未加载');
 }
 
 function computePercentile(values: number[], p: number): number {

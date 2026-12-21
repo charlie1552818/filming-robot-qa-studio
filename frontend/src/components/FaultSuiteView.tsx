@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, ExternalLink, Play, ShieldAlert, Smartphone, XCircle } from 'lucide-react';
 import { runFaultAudit } from '../api/client';
-import { W2_CASE_PLAIN_DESCRIPTIONS } from '../data/mentorCheckinData';
 import { FAULT_CATALOG, FAULT_PRESETS } from '../data/studioData';
-import type { AgentEvent, StateMachineReport } from '../types';
+import type { AgentEvent, StateMachineReport } from '../types.qa';
+import { getDecryptedQaBundle } from '../utils/vaultRuntimeStore';
 
 interface W2LedgerEntry {
   case_id: string;
@@ -47,7 +47,11 @@ interface Props {
 }
 
 export function FaultSuiteView({ backendLive, backendUrl, onToast }: Props) {
-  const [w2Summary, setW2Summary] = useState<W2FaultSummary | null>(null);
+  const qaBundle = getDecryptedQaBundle();
+  const W2_CASE_PLAIN_DESCRIPTIONS = qaBundle?.w2PlainDescriptions ?? {};
+  const [w2Summary, setW2Summary] = useState<W2FaultSummary | null>(
+    () => (qaBundle?.w2FaultSummary as unknown as W2FaultSummary | null) ?? null,
+  );
   const [ledgerTab, setLedgerTab] = useState<'REAL' | 'SIM'>('REAL');
   const [selectedPreset, setSelectedPreset] = useState(FAULT_PRESETS[1].id);
   const [route, setRoute] = useState<'desktop_B' | 'mobile_A' | 'lowcost_C'>(FAULT_PRESETS[1].route);
@@ -60,21 +64,20 @@ export function FaultSuiteView({ backendLive, backendUrl, onToast }: Props) {
   useEffect(() => {
     let active = true;
     const loadW2 = async () => {
-      const urls = backendLive
-        ? [`${backendUrl.replace(/\/$/, '')}/api/w2/fault-summary`, './w2-fault-audit-summary.json']
-        : ['./w2-fault-audit-summary.json'];
-      for (const u of urls) {
+      if (backendLive) {
         try {
-          const res = await fetch(u);
+          const res = await fetch(`${backendUrl.replace(/\/$/, '')}/api/w2/fault-summary`);
           if (res.ok) {
             const data = (await res.json()) as W2FaultSummary;
             if (active) setW2Summary(data);
             return;
           }
         } catch {
-          // try next source
+          // fall back to decrypted vault bundle
         }
       }
+      const fallback = getDecryptedQaBundle()?.w2FaultSummary as unknown as W2FaultSummary | undefined;
+      if (active && fallback) setW2Summary(fallback);
     };
     void loadW2();
     return () => {

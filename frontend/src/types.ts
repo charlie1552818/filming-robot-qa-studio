@@ -1,338 +1,390 @@
-export type WorkspaceView =
-  | 'overview'
-  | 'slides'
-  | 'spec'
-  | 'evaluator'
-  | 'faults'
-  | 'compare'
-  | 'planner'
-  | 'blindtest';
+export type SourceKind = 'word_textbook' | 'ppt';
 
-export interface ForkCommitItem {
-  sha: string;
-  short_sha: string;
-  message: string;
-  date: string;
-  author: string;
-  html_url: string;
-}
+export type DiagramType =
+  | 'stack_pop'
+  | 'lower_tri_654'
+  | 'sparse_transpose'
+  | 'kmp_next'
+  | 'btree_654'
+  | 'huffman_654'
+  | 'chain_stack_592'
+  | 'mst_592'
+  | 'aoe_592'
+  | 'maze_592';
 
-export interface ForkFileItem {
-  path: string;
-  status: string;
-  category: 'prompt' | 'python' | 'docs' | 'output_test' | string;
-  additions: number;
-  deletions: number;
-  size_bytes?: number;
-  content: string;
-  patch: string;
-  blob_url: string;
-  raw_url: string;
-}
-
-export interface ForkRepoSnapshot {
+export interface Chapter {
   id: string;
-  owner: string;
-  repo: string;
-  upstream: string;
-  branch: string;
+  num: number;
   title: string;
-  tagline: string;
-  repo_url: string;
-  upstream_url: string;
-  compare_url: string;
-  base_sha: string;
-  head_sha: string;
-  head_short_sha: string;
-  total_files_changed: number;
-  total_additions: number;
-  total_deletions: number;
-  commits: ForkCommitItem[];
-  files: ForkFileItem[];
+  syllabusScope: string;
+  pptSource: string;
+  recommendedExercises: string;
+  summary: string;
 }
 
-export interface CompiledPlannerScenario {
+export interface TextbookLocator {
+  corpusId: string;
+  sourceKind: SourceKind;
+  docFile: string;
+  paraIndex: number;
+  chapter: string;
+  section: string;
+  subHeading: string;
+  page: string;
+  searchPrefix: string;
+}
+
+export interface VerbatimCitation extends TextbookLocator {
+  fullText: string;
+  quote: string;
+}
+
+export interface CardAnchor extends TextbookLocator {
+  fullText: string;
+  highlight: string;
+  marginNote: string;
+  priorityTag?: string;
+}
+
+export interface QuestionTextbookRef {
+  corpusId: string;
+  priorityTag?: string;
+  topicTag?: string;
+  marginNote?: string;
+  highlightOverride?: string;
+}
+
+export interface KnowledgeCard {
   id: string;
+  chapterId: string;
+  syllabusTag: string;
+  title: string;
+  pptPriority: {
+    source: string;
+    points: string[];
+    diffNote: string;
+  };
+  anchors: CardAnchor[];
+  linkedProblems: string[];
+}
+
+export interface ProblemTrigger {
+  stemClause: string;
+  knowledgePoint: string;
+  why: string;
+  locator: TextbookLocator;
+}
+
+export interface McqOption {
   label: string;
-  route: string;
-  scene: Record<string, unknown>;
-  plan: {
-    task_cohesion?: {
-      task_sequence?: string[];
-      step_instructions?: string[];
-      target_view_roles?: string[];
+  optionText: string;
+  isCorrect: boolean;
+  kind: 'textbook' | 'derivation' | 'ppt_priority';
+  derivedFromDefinition?: string;
+  citations: VerbatimCitation[];
+  teacherWalkthrough: string;
+  marginNote: string;
+  examReadyVerdict: string;
+}
+
+export interface WalkthroughStep {
+  kind: 'textbook' | 'derivation' | 'ppt_priority';
+  derivedFromDefinition?: string;
+  title: string;
+  citations: VerbatimCitation[];
+  teacherWalkthrough: string;
+  marginNote: string;
+}
+
+export interface AnnotationBundleItem {
+  id: string;
+  sourceTag: string;
+  locationLabel: string;
+  corpusId: string | null;
+  searchPrefix: string | null;
+  note: string;
+}
+
+export interface Problem {
+  id: string;
+  chapterId: string;
+  sourceBadge: string;
+  type: 'mcq' | 'short_answer' | 'calculation' | 'comprehensive';
+  typeLabel: string;
+  pptRef: string;
+  diagramType?: DiagramType;
+  title: string;
+  stem: string;
+  correctOption?: string;
+  triggers: ProblemTrigger[];
+  options?: McqOption[];
+  steps: WalkthroughStep[];
+  annotationBundle: AnnotationBundleItem[];
+  textbookRefs?: QuestionTextbookRef[];
+  examReadyAnswer: string;
+  closingRecap: {
+    oneSentenceCore: string;
+    keyConditions: string;
+    whyTriggered: string;
+  };
+}
+
+export interface StudyData {
+  meta: {
+    courseTitle: string;
+    textbookVersion: string;
+    examFormat: { name: string; detail: string }[];
+    verifiedQuotesCount: number;
+    wordParagraphsIndexed: number;
+    pptSlidesIndexed: number;
+  };
+  chapters: Chapter[];
+  knowledgeCards: KnowledgeCard[];
+  problems: Problem[];
+}
+
+export interface CorpusRecord {
+  id: string;
+  sourceKind: SourceKind;
+  docFile: string;
+  paraIndex: number;
+  chapter: string;
+  section: string;
+  subHeading: string;
+  page: string;
+  searchPrefix: string;
+  text: string;
+}
+
+export interface ProblemAttemptRecord {
+  ts: number;
+  selected?: string;
+  isCorrect?: boolean;
+  selfRating?: 'mastered' | 'fuzzy' | 'missed';
+  draft?: string;
+}
+
+export interface UserAnnotationState {
+  checkedIds: Record<string, boolean>;
+  customNotes: Record<string, string>;
+  solvedProblems: Record<string, boolean>;
+  problemDrafts: Record<string, string>;
+  problemMcqPicks: Record<string, string>;
+  problemRatings: Record<string, 'mastered' | 'fuzzy' | 'missed'>;
+  problemAttempts: Record<string, ProblemAttemptRecord[]>;
+}
+
+export type MockQuestionType = '选择题' | '解答题';
+
+export interface MockQuestionAnchor {
+  corpusId: string;
+  sourceKind: SourceKind;
+  chapter: string;
+  section: string;
+  page: string;
+  searchPrefix: string;
+}
+
+export interface MockQuestionPptAnchor {
+  pptId: string;
+  docFile: string;
+  slideNum: number;
+  chapter: string;
+  title: string;
+  materialUrl: string;
+}
+
+export interface MockQuestionOption {
+  key: string;
+  text: string;
+}
+
+export interface MockQuestionErrata {
+  tag: string;
+  note: string;
+  severity: 'warn' | 'info';
+}
+
+export interface MockQuestionSourcePdf {
+  pdfUrl: string;
+  pageNum: number;
+  totalPages: number;
+  docFile: string;
+}
+
+export interface MockQuestion {
+  id: string;
+  paperId: number;
+  num: number;
+  type: MockQuestionType;
+  score: string;
+  stemMarkdown: string;
+  options: MockQuestionOption[];
+  answerMarkdown: string;
+  answerKeys?: string[];
+  errata?: MockQuestionErrata;
+  hasMermaid: boolean;
+  hasDiagram: boolean;
+  hasTable: boolean;
+  hasMath: boolean;
+  dedupeKey: string;
+  chapterId: string;
+  searchKeyword: string;
+  anchors: MockQuestionAnchor[];
+  textbookRefs?: QuestionTextbookRef[];
+  pptAnchors?: MockQuestionPptAnchor[];
+  relatedProblemId?: string;
+  diagramType?: DiagramType;
+  sourceLabel?: string;
+  sourcePdf?: MockQuestionSourcePdf | null;
+  isRealExam?: boolean;
+  isTeacherPicked?: boolean;
+  teacherPickGroup?: 'written_hw' | 'ppt_end_hw' | 'class_exam';
+  teacherPickBadge?: string;
+  freq: number;
+  appearsInPapers: number[];
+}
+
+export type ContextDrawerTarget =
+  | { kind: 'textbook'; corpusId: string; highlight?: string }
+  | { kind: 'ppt'; pptId?: string; docFile?: string; slideNum?: number; highlight?: string }
+  | {
+      kind: 'pdf';
+      pdfUrl: string;
+      title: string;
+      subtitle?: string;
+      pageNum: number;
+      totalPages?: number;
+      downloadUrl?: string;
+      downloadName?: string;
+      docKey?: string;
+      highlight?: string;
     };
-    expected_postconditions?: Record<string, unknown>;
-    safety_and_audit_gates?: string[];
-    instruction_summary?: string;
+
+export interface MockPaper {
+  id: number;
+  title: string;
+  questionCount: number;
+  totalScore: number;
+  typeSummary: string;
+  diagramCount: number;
+  questionIds: string[];
+}
+
+export interface MockExamDataset {
+  summary: {
+    sourceTitle: string;
+    hasOfficialAnswers?: boolean;
+    answerNotice: string;
+    totalPapers: number;
+    totalQuestions: number;
+    uniqueQuestions: number;
+    repeatedUnique: number;
+    gradableCount?: number;
+    errataCount?: number;
+    warnErrataCount?: number;
+    diagramQuestions: number;
+    mermaidCount: number;
+    tableCount: number;
+    mathCount: number;
+    typeCounts: Record<string, number>;
+    chapterCounts: Record<string, number>;
   };
-  agent_events: AgentEvent[];
-  edit_manifest: Record<string, unknown>;
+  papers: MockPaper[];
+  questions: MockQuestion[];
 }
 
-export interface MicrosoftForksBundle {
-  generated_at: string;
-  schema_version: string;
-  repos: ForkRepoSnapshot[];
-  compiled_scenarios: CompiledPlannerScenario[];
+export interface MockAttemptRecord {
+  ts: number;
+  mode: 'exam' | 'instant';
+  round: number;
+  selected?: string[];
+  isCorrect?: boolean;
+  selfRating?: 'mastered' | 'fuzzy' | 'missed';
+  note?: string;
 }
 
-export type ThemeMode = 'light' | 'dark';
-
-export interface TrajectoryPoint {
-  t: number;
-  nx: number;
-  ny: number;
-  visible: boolean;
-  in_center: boolean;
-  view_label: string;
-  sharpness: number;
-  confidence: number;
-  track_id: string;
-  readable: boolean;
-}
-
-export interface SegmentWindow {
-  start_sec: number;
-  end_sec: number;
-  duration_sec: number;
-}
-
-export interface FramingReport {
-  total_frames: number;
-  visible_frames: number;
-  center_hit_frames: number;
-  center_hit_rate: number;
-  center_hit_pass: boolean;
-  front_readable_sec: number;
-  front_readable_pass: boolean;
-  front_best_segment: SegmentWindow;
-  side_readable_sec: number;
-  side_readable_pass: boolean;
-  side_best_segment: SegmentWindow;
-  mean_center_offset_norm: number;
-  rms_jitter_norm: number;
-  id_switches: number;
-  occlusion_events: number;
-  trajectory: TrajectoryPoint[];
-  issues: string[];
-}
-
-export interface StateMachineViolation {
-  index: number;
-  timestamp_sec: number;
-  rule: string;
-  severity: string;
-  message: string;
-}
-
-export interface StateMachineReport {
-  route: string;
-  event_count: number;
-  event_span_ms?: number;
-  move_requests: number;
-  record_starts: number;
-  target_lost_count: number;
-  fault_events_count?: number;
-  recovered_fault_count?: number;
-  agent_claimed_completed?: boolean;
-  final_state: string;
-  checks: Record<string, boolean>;
-  violations: StateMachineViolation[];
-  passed: boolean;
-}
-
-export interface ManifestClipReport {
-  clip_id: string;
-  source_task_id: string;
-  source_file: string;
-  view_role: string;
-  start_sec: number;
-  end_sec: number;
-  duration_sec: number;
-  reason: string;
-  valid: boolean;
-}
-
-export interface ManifestReport {
-  task_id: string;
-  output_path: string;
-  clip_count: number;
-  total_manifest_duration_sec: number;
-  order_valid: boolean;
-  old_clip_reuse_detected: boolean;
-  clips: ManifestClipReport[];
-  issues: string[];
-  passed: boolean;
-}
-
-export interface VideoProbe {
-  exists?: boolean;
-  decodable?: boolean;
-  size_bytes?: number;
-  duration_sec?: number;
-  width?: number;
-  height?: number;
-  fps?: number;
-  nb_frames?: number;
-  codec?: string;
-  sha256?: string;
-  error?: string;
-}
-
-export interface VideoVisual {
-  sampled_frames?: number;
-  mean_sharpness?: number;
-  min_sharpness?: number;
-  max_sharpness?: number;
-  visual_fingerprint?: string;
-  timeline?: Array<{ timestamp_sec: number; roi_sharpness: number }>;
-}
-
-export interface RunReport {
-  task_id: string;
-  route: string;
-  strategy: string;
-  product_box_id: string;
-  execution_mode: string;
-  capture_source?: string;
-  compute_device: string;
-  compute_device_model?: string;
-  actuator_type?: string;
-  comm_link?: string;
-  manual_intervention: boolean;
-  run_dir: string;
-  overall_pass: boolean;
-  logic_pass?: boolean;
-  model_claimed_success?: boolean;
-  false_positive_completion?: boolean;
-  had_fault?: boolean;
-  fault_recovered?: boolean;
-  end_to_end_latency_ms?: number;
-  inference_latency_ms_p50?: number | null;
-  inference_latency_ms_p95?: number | null;
-  checks: Record<string, boolean>;
-  disqualifiers: string[];
-  issues: string[];
-  video_probe: VideoProbe;
-  video_visual: VideoVisual;
-  framing: FramingReport;
-  state_machine: StateMachineReport;
-  manifest: ManifestReport;
-  round_index?: number;
-}
-
-export interface LatencySummary {
-  p50: number;
-  p95: number;
-  p99: number;
-  mean: number;
-}
-
-export interface BlindSuiteReport {
-  raw_denominator: number;
-  required_rounds: number;
-  required_passes: number;
-  pass_count: number;
-  fail_count: number;
-  manual_intervention_count: number;
-  pass_rate: number;
-  false_positive_count?: number;
-  false_positive_rate?: number;
-  fault_exposed_count?: number;
-  fault_recovered_count?: number;
-  recovery_rate?: number | null;
-  latency_ms?: LatencySummary;
-  execution_mode_breakdown?: {
-    real_device: number;
-    simulation: number;
-  };
-  anti_replay_clean: boolean;
-  replay_violations: string[];
-  suite_passed: boolean;
-  rounds: RunReport[];
-}
-
-export interface FailedRunDigest {
-  task_id: string;
-  product_box_id: string;
-  execution_mode?: string;
-  capture_source?: string;
-  false_positive_completion?: boolean;
-  issues: string[];
-}
-
-export interface BenchmarkBucketSummary {
-  key?: string;
-  label: string;
-  raw_denominator: number;
-  pass_count: number;
-  fail_count: number;
-  pass_rate: number;
-  manual_interventions: number;
-  false_positive_count?: number;
-  false_positive_rate?: number;
-  fault_exposed_count?: number;
-  fault_recovered_count?: number;
-  recovery_rate?: number | null;
-  mean_center_hit_rate: number;
-  mean_front_readable_sec: number;
-  mean_side_readable_sec: number;
-  mean_rms_jitter_norm: number;
-  mean_sharpness?: number;
-  total_id_switches: number;
-  latency_p50_ms?: number;
-  latency_p95_ms?: number;
-  latency_p99_ms?: number;
-  mean_inf_p95_ms?: number | null;
-  failed_runs: FailedRunDigest[];
-}
-
-export interface StrategySummary extends BenchmarkBucketSummary {
-  strategy: string;
-  acceptance_eligible?: boolean;
-}
-
-export interface CaptureSourceSummary extends BenchmarkBucketSummary {
-  capture_source: string;
-}
-
-export interface ExecutionModeSummary extends BenchmarkBucketSummary {
-  execution_mode: string;
-  logic_pass_count?: number;
-  logic_pass_rate?: number;
-}
-
-export interface ComparisonReport {
-  total_runs_audited: number;
-  real_runs_count?: number;
-  simulation_runs_count?: number;
-  strategies: StrategySummary[];
-  capture_sources?: CaptureSourceSummary[];
-  execution_modes?: ExecutionModeSummary[];
-  simulation_strategies?: StrategySummary[];
-}
-
-export interface StudioDataset {
-  blind_suite: BlindSuiteReport;
-  comparison: ComparisonReport;
-  comparison_runs: RunReport[];
-}
-
-export interface FaultCatalogItem {
+export interface MockPaperSubmission {
   id: string;
-  name: string;
-  category: string;
-  route: string;
-  trigger: string;
-  expected_behavior: string;
-  forbidden_behavior: string;
-  audit_rule: string;
+  paperId: number;
+  paperTitle?: string;
+  round: number;
+  ts: number;
+  answeredCount: number;
+  totalQuestions: number;
+  objectiveCorrect: number;
+  objectiveTotal: number;
+  subjectiveMastered?: number;
+  subjectiveRated?: number;
+  subjectiveTotal?: number;
+  accuracyPct: number;
+  wrongQuestionIds: string[];
+  answersSnapshot: Record<string, string[]>;
 }
 
-export interface AgentEvent {
-  timestamp_sec: number;
-  action: string;
-  state: string;
-  meta?: Record<string, unknown>;
+export interface MockPracticeState {
+  doneKeys: Record<string, boolean>;
+  bookmarkedKeys: Record<string, boolean>;
+  selectedOptions: Record<string, string[]>;
+  submittedKeys: Record<string, boolean>;
+  selfNotes: Record<string, string>;
+  selfRatings: Record<string, 'mastered' | 'fuzzy' | 'missed'>;
+  attemptHistory: Record<string, MockAttemptRecord[]>;
+  paperRounds: Record<number, number>;
+  paperSubmissions: MockPaperSubmission[];
+}
+
+export interface CourseMaterialFile {
+  id: string;
+  category: string;
+  title: string;
+  fileName: string;
+  urlPath: string;
+  ext: string;
+  sizeBytes: number;
+  sizeLabel: string;
+  chapterId: string;
+  indexed: boolean;
+  note: string;
+  previewPdfUrl?: string;
+  pages?: number;
+}
+
+export interface MaterialsManifest {
+  totalFiles: number;
+  totalSizeMB: number;
+  pptSlidesIndexed: number;
+  textbookParagraphsIndexed?: number;
+  syllabusLinesIndexed: number;
+  notesPagesIndexed?: number;
+  deckCounts: Record<string, number>;
+  files: CourseMaterialFile[];
+}
+
+export interface NotesCorpusRecord {
+  id: string;
+  docKey: string;
+  docLabel: string;
+  docFile: string;
+  pdfUrl: string;
+  pageNum: number;
+  totalPages: number;
+  chapterId: string;
+  chapter: string;
+  title: string;
+  text: string;
+}
+
+export interface PptCorpusRecord {
+  id: string;
+  sourceKind: 'ppt' | 'syllabus';
+  docFile: string;
+  origName?: string;
+  materialUrl: string;
+  pdfUrl?: string;
+  slideNum: number;
+  chapterId: string;
+  chapter: string;
+  title: string;
+  text: string;
 }

@@ -1,5 +1,5 @@
 import { AlertCircle, BarChart3, Camera, Cpu, Layers } from 'lucide-react';
-import type { StudioDataset } from '../types';
+import type { StudioDataset } from '../types.qa';
 
 interface Props {
   dataset: StudioDataset | null;

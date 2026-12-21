@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Download, RotateCcw, ShieldAlert, ShieldCheck, Zap } from 'lucide-react';
 import { auditBlindSuiteLocal } from '../api/client';
-import type { BlindSuiteReport, RunReport, StudioDataset } from '../types';
+import type { BlindSuiteReport, RunReport, StudioDataset } from '../types.qa';
 
 interface Props {
   dataset: StudioDataset | null;

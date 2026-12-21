@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, FileVideo, FolderSearch, Play, XCircle } from 'lucide-react';
 import { runDirectoryEvaluation } from '../api/client';
-import type { RunReport, StudioDataset } from '../types';
+import type { RunReport, StudioDataset } from '../types.qa';
 
 const CHECK_LABELS: Record<string, string> = {
   real_hardware: '真实硬件运行',

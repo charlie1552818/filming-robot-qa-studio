@@ -3,24 +3,103 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>具身智能拍片机器人 · 独立验收与对照评测工作台</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <title>飞触学习 · 个人总括工作台</title>
     <meta
       name="description"
-      content="具身智能拍片机器人全流程独立验收与对照评测工作台：正侧机位与 60%×60% 中心区构图验收、连续清晰度评估、Agent 状态机故障注入审计、三方案同样本对照与 5 轮换盒盲测反重放控制台。"
+      content="飞触学习个人私有工作台：矢量思维导图、课程学习计划、公式协议专题、速背打卡、学长评审追问精讲、循环刷题、本地加密资料检索与工程实战台。"
     />
-    <meta name="theme-color" content="#ECE4D2" />
+    <meta name="theme-color" content="#FFF6E6" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('filming-qa-studio-theme-v1');
+          var now = Date.now();
+          var offset = 8 * 60 * 60 * 1000;
+          var bj = new Date(now + offset);
+          var y = bj.getUTCFullYear();
+          var m = String(bj.getUTCMonth() + 1).padStart(2, '0');
+          var d = String(bj.getUTCDate()).padStart(2, '0');
+          var dateKey = y + '-' + m + '-' + d;
+          var mins = bj.getUTCHours() * 60 + bj.getUTCMinutes();
+          var slotId =
+            mins >= 360 && mins < 750
+              ? 'am'
+              : mins >= 750 && mins < 825
+                ? 'nap'
+                : mins >= 825 && mins < 1080
+                  ? 'pm'
+                  : 'night';
+          var slotDateKey = dateKey;
+          if (slotId === 'night' && mins < 360) {
+            var prev = new Date(now + offset - 24 * 60 * 60 * 1000);
+            slotDateKey =
+              prev.getUTCFullYear() +
+              '-' +
+              String(prev.getUTCMonth() + 1).padStart(2, '0') +
+              '-' +
+              String(prev.getUTCDate()).padStart(2, '0');
+          }
+          var slotKey = slotDateKey + ':' + slotId;
+
+          var amTheme = null;
+          var rawDaily = localStorage.getItem('feichu-study-studio-daily-theme-v1');
+          if (rawDaily) {
+            var parsedDaily = JSON.parse(rawDaily);
+            if (
+              parsedDaily &&
+              parsedDaily.dateKey === dateKey &&
+              (parsedDaily.amTheme === 'suncoast' || parsedDaily.amTheme === 'light')
+            ) {
+              amTheme = parsedDaily.amTheme;
+            }
+          }
+          if (!amTheme) {
+            amTheme = Math.random() < 0.5 ? 'suncoast' : 'light';
+            localStorage.setItem(
+              'feichu-study-studio-daily-theme-v1',
+              JSON.stringify({ dateKey: dateKey, amTheme: amTheme })
+            );
+          }
+          var pmTheme = amTheme === 'suncoast' ? 'light' : 'suncoast';
           var theme =
-            saved === 'light' || saved === 'dark'
-              ? saved
-              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
+            slotId === 'am'
+              ? amTheme
+              : slotId === 'nap'
+                ? 'suncoast-dark'
+                : slotId === 'pm'
+                  ? pmTheme
+                  : 'dark';
+
+          var rawManual = localStorage.getItem('feichu-study-studio-theme-v1');
+          if (rawManual && rawManual.charAt(0) === '{') {
+            var parsedManual = JSON.parse(rawManual);
+            if (
+              parsedManual &&
+              parsedManual.mode === 'manual' &&
+              parsedManual.slotKey === slotKey &&
+              (parsedManual.theme === 'suncoast' ||
+                parsedManual.theme === 'suncoast-dark' ||
+                parsedManual.theme === 'light' ||
+                parsedManual.theme === 'dark')
+            ) {
+              theme = parsedManual.theme;
+            }
+          }
+
           document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            var colors = {
+              suncoast: '#FFF6E6',
+              'suncoast-dark': '#141629',
+              light: '#ECE4D2',
+              dark: '#141311',
+            };
+            meta.setAttribute('content', colors[theme] || '#FFF6E6');
+          }
         } catch (e) {}
       })();
     </script>

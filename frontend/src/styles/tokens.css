@@ -1,6 +1,60 @@
+/* Self-hosted 江西拙楷 2.0 subset (open-source font for golden-orange highlights) */
+@font-face {
+  font-family: "JiangxiZhuokai";
+  src:
+    local("江西拙楷"),
+    local("jiangxizhuokai"),
+    local("jiangxizhuokai Regular"),
+    url("../assets/fonts/jiangxizhuokai-subset.woff") format("woff");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Prefer locally installed PingFang SC (macOS/iOS built-in & Windows user-installed PingFang TTFs) */
+@font-face {
+  font-family: "PingFang SC";
+  src:
+    local("PingFang SC Regular"),
+    local("PingFang SC"),
+    local("苹方 常规"),
+    local("苹方-简 正规体"),
+    local(".PingFang SC Regular");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "PingFang SC";
+  src:
+    local("PingFang SC Medium"),
+    local("苹方 中等"),
+    local("苹方-简 中黑体"),
+    local(".PingFang SC Medium");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "PingFang SC";
+  src:
+    local("PingFang SC Semibold"),
+    local("PingFang SC Bold"),
+    local("苹方 粗体"),
+    local("苹方-简 中粗体"),
+    local(".PingFang SC Semibold");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* =====================================================================
+ * Theme 1 (Base / data-theme="light"): 原版「米纸白天」直角纸墨风格
+ * ===================================================================== */
 :root {
   color-scheme: light;
 
+  /* Spacing scale (4px base) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -12,7 +66,19 @@
   --space-12: 48px;
   --space-16: 64px;
 
-  --text-12: 0.78rem;
+  /* Legacy spacing aliases */
+  --space-3xs: 4px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 80px;
+
+  /* Typography scale */
+  --text-12: 0.8125rem;
   --text-13: 0.8125rem;
   --text-14: 0.875rem;
   --text-15: 0.9375rem;
@@ -22,12 +88,31 @@
   --text-24: 1.5rem;
   --text-30: 1.875rem;
 
-  --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  --text-xs: var(--text-13);
+  --text-sm: var(--text-14);
+  --text-md: var(--text-15);
+  --text-lg: var(--text-18);
+  --text-xl: var(--text-20);
+  --text-2xl: var(--text-24);
+  --text-3xl: var(--text-30);
+  --text-display: var(--text-30);
+  --text-section: var(--text-20);
+  --text-title: var(--text-18);
+  --text-lead: var(--text-15);
 
-  /* Specimen Warm-Paper & Ink Palette — Light */
+  /* Fonts for Light & Dark Paper UI */
+  --font-sans: "PingFang SC", "苹方", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-serif: "PingFang SC", "苹方", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+  --font-highlight: "JiangxiZhuokai", "江西拙楷", "jiangxizhuokai", "STKaiti", "KaiTi", "Kaiti SC", serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+  --font-outlier: var(--font-mono);
+
+  /* Original Warm-Paper & Ink Palette — Light (#ECE4D2 canvas, #FAF6EC cards, #1B1A17 ink, 0px square corners) */
   --color-canvas: #ECE4D2;
   --color-surface: #FAF6EC;
+  --color-surface-paper: #FAF6EC;
   --color-surface-2: #E6DEC9;
   --color-surface-3: #DBD1BA;
   --color-surface-translucent: rgba(250, 246, 236, 0.96);
@@ -42,6 +127,7 @@
   --color-accent-pressed: #0E0D0B;
   --color-accent-soft: #E3DAC6;
   --color-on-accent: #FAF6EC;
+  --color-accent-contrast: #FAF6EC;
 
   --color-success: #275D3E;
   --color-success-soft: #E5EFE6;
@@ -52,38 +138,95 @@
   --color-warning: #7D5115;
   --color-warning-soft: #F2E9D6;
   --color-warning-border: #D2BA8E;
+  --color-info: #33302A;
+  --color-info-soft: #E6DEC9;
+  --color-info-border: #BDB199;
 
-  --color-gold-accent: #C77A18;
-  --color-gold-soft: #F7ECDA;
-  --color-gold-border: #D4AC6E;
-  --color-gold-ink: #6D420A;
-
+  /* Content-role surfaces */
+  --color-textbook-bg: #F3EBDA;
+  --color-textbook-border: #D2C09A;
+  --color-textbook-mark: #F5C056;
+  --color-textbook-mark-line: #D97706;
+  --color-textbook-mark-strong: #C25E00;
+  --color-textbook-mark-ink: #1B1A17;
+  --color-math-ink: #11100D;
+  --color-math-inline-bg: rgba(27, 26, 23, 0.045);
   --color-viewer-canvas: #E4DCC9;
+  --color-dot-grid: #CBC0AA;
   --color-scrim: rgba(27, 26, 23, 0.48);
 
+  /* File-type badges */
+  --color-ft-pdf-bg: #F3E7E2;
+  --color-ft-pdf-ink: #9B3628;
+  --color-ft-ppt-bg: #F2E9D6;
+  --color-ft-ppt-ink: #7D5115;
+  --color-ft-docx-bg: #E3DAC6;
+  --color-ft-docx-ink: #1B1A17;
+  --color-ft-img-bg: #E5EFE6;
+  --color-ft-img-ink: #275D3E;
+
+  /* Legacy aliases */
+  --color-paper: var(--color-surface);
+  --color-paper-2: var(--color-surface-2);
+  --color-paper-3: var(--color-surface-3);
+  --color-ink: var(--color-text);
+  --color-ink-2: var(--color-text-2);
+  --color-muted: var(--color-text-3);
+  --color-rule: var(--color-border);
+  --color-rule-2: var(--color-border-strong);
+  --color-accent-ink: var(--color-on-accent);
+  --color-accent-well: var(--color-accent-soft);
+  --color-success-well: var(--color-success-soft);
+  --color-error-well: var(--color-error-soft);
+  --color-derive-ink: var(--color-warning);
+  --color-derive-well: var(--color-warning-soft);
+  --color-focus: var(--color-accent);
+
+  /* Strict Square Corners (0px) + Crisp Warm Elevation Shadows */
+  --radius-input: 0px;
+  --radius-chip: 0px;
+  --radius-btn: 0px;
   --radius-card: 0px;
-  --shadow-xs: 0 1px 2px rgba(27, 26, 23, 0.06);
+  --radius-modal: 0px;
+  --radius-pill: 0px;
+
   --shadow-sm: 0 1px 3px rgba(27, 26, 23, 0.08), 0 1px 1px rgba(27, 26, 23, 0.05);
   --shadow-card: 0 3px 9px rgba(27, 26, 23, 0.09), 0 1px 2px rgba(27, 26, 23, 0.06);
   --shadow-md: 0 8px 20px rgba(27, 26, 23, 0.13), 0 2px 5px rgba(27, 26, 23, 0.07);
+  --shadow-lg: 0 18px 40px rgba(27, 26, 23, 0.20), 0 4px 12px rgba(27, 26, 23, 0.10);
 
+  /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-fast: 120ms;
   --dur-base: 180ms;
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
 
+  /* Layout */
   --container: 1280px;
+  --reading-max: 760px;
   --gutter: 24px;
+  --rule-hair: 1px;
   --banner-height: 60px;
   --tracking-display: -0.015em;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 120;
+  --z-sticky: 200;
   --z-sticky-nav: 300;
+  --z-modal: 450;
   --z-toast: 600;
 }
 
+/* =====================================================================
+ * Theme 2 (data-theme="dark"): 原版「暗炭黑夜」直角暖炭风格
+ * ===================================================================== */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
   --color-canvas: #141311;
   --color-surface: #1C1A17;
+  --color-surface-paper: #1C1A17;
   --color-surface-2: #24211D;
   --color-surface-3: #2E2A24;
   --color-surface-translucent: rgba(28, 26, 23, 0.94);
@@ -98,6 +241,7 @@
   --color-accent-pressed: #C8BFA9;
   --color-accent-soft: rgba(240, 234, 224, 0.11);
   --color-on-accent: #141311;
+  --color-accent-contrast: #141311;
 
   --color-success: #7BC49A;
   --color-success-soft: rgba(123, 196, 154, 0.12);
@@ -108,17 +252,276 @@
   --color-warning: #DFB86E;
   --color-warning-soft: rgba(223, 184, 110, 0.12);
   --color-warning-border: rgba(223, 184, 110, 0.30);
+  --color-info: #D8D1C3;
+  --color-info-soft: rgba(216, 209, 195, 0.11);
+  --color-info-border: rgba(216, 209, 195, 0.28);
 
-  --color-gold-accent: #E5A548;
-  --color-gold-soft: rgba(229, 165, 72, 0.14);
-  --color-gold-border: rgba(229, 165, 72, 0.42);
-  --color-gold-ink: #F2CB86;
-
+  --color-textbook-bg: #272116;
+  --color-textbook-border: #55472D;
+  --color-textbook-mark: rgba(245, 158, 11, 0.30);
+  --color-textbook-mark-line: #F59E0B;
+  --color-textbook-mark-strong: #F59E0B;
+  --color-textbook-mark-ink: #FFF7E6;
+  --color-math-ink: #FBF7EE;
+  --color-math-inline-bg: rgba(240, 234, 224, 0.08);
   --color-viewer-canvas: #1A1815;
+  --color-dot-grid: #CFC6B4;
   --color-scrim: rgba(8, 7, 6, 0.72);
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.34);
+  --color-ft-pdf-bg: rgba(227, 136, 123, 0.14);
+  --color-ft-pdf-ink: #EEA59A;
+  --color-ft-ppt-bg: rgba(223, 184, 110, 0.14);
+  --color-ft-ppt-ink: #ECCB88;
+  --color-ft-docx-bg: rgba(240, 234, 224, 0.12);
+  --color-ft-docx-ink: #F0EAE0;
+  --color-ft-img-bg: rgba(123, 196, 154, 0.14);
+  --color-ft-img-ink: #92D4AE;
+
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.42);
   --shadow-card: 0 3px 10px rgba(0, 0, 0, 0.48), 0 1px 3px rgba(0, 0, 0, 0.34);
   --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.58), 0 2px 6px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.72), 0 6px 16px rgba(0, 0, 0, 0.48);
+}
+
+/* =====================================================================
+ * Theme 3 (data-theme="suncoast"): 阳光海岸 UI（参考 suncoastmath.cn）
+ * ===================================================================== */
+:root[data-theme="suncoast"] {
+  color-scheme: light;
+
+  /* 3-Tier Typography: ZCOOL KuaiLe display + PingFang/YaHei UI + Classical Serif reading */
+  --font-display: "ZCOOL KuaiLe", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "苹方", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-serif: "Times New Roman", "Noto Serif SC", STSong, SimSun, "宋体", serif;
+
+  /* Suncoast Palette Tokens */
+  --sc-ink: #1F2340;
+  --sc-ink-soft: #4A4766;
+  --sc-ink-muted: #6B6884;
+  --sc-ink-shade: #0B0C1C;
+  --sc-sand: #FFF6E6;
+  --sc-paper: #FFFDF8;
+  --sc-cream: #FFF8EC;
+  --sc-butter: #FFF1C7;
+  --sc-line: #EFE6D6;
+  --sc-shade: #E6DCCB;
+  --sc-btn-shade: #E9D9B8;
+  --sc-deep: #14829A;
+  --sc-deep-soft: #E3F5F9;
+  --sc-hl: #E0604A;
+
+  --sc-yellow: #FFD84D;
+  --sc-yellow-hover: #FFDF66;
+  --sc-yellow-pressed: #F0C424;
+  --sc-yellow-shade: #D9AE1E;
+
+  --sc-pastel-yellow: #FFE58F;
+  --sc-pastel-yellow-shade: #E5C258;
+  --sc-pastel-sky: #CDEBFF;
+  --sc-pastel-sky-shade: #A3D0EE;
+  --sc-pastel-mint: #C9F2DA;
+  --sc-pastel-mint-shade: #9AD8B6;
+  --sc-pastel-pink: #FFD3DE;
+  --sc-pastel-pink-shade: #F0A9BC;
+  --sc-pastel-lavender: #E3DBFF;
+  --sc-pastel-lavender-shade: #BFB1F2;
+  --sc-pastel-peach: #FFE1D2;
+  --sc-pastel-peach-shade: #F2B99C;
+
+  --color-canvas: var(--sc-sand);
+  --color-surface: #FFFFFF;
+  --color-surface-paper: var(--sc-paper);
+  --color-surface-2: var(--sc-cream);
+  --color-surface-3: var(--sc-butter);
+  --color-surface-translucent: rgba(255, 255, 255, 0.90);
+  --color-border: var(--sc-line);
+  --color-border-strong: var(--sc-shade);
+  --color-text: var(--sc-ink);
+  --color-text-2: var(--sc-ink-soft);
+  --color-text-3: var(--sc-ink-muted);
+
+  --color-accent: var(--sc-ink);
+  --color-accent-hover: #2E345E;
+  --color-accent-pressed: var(--sc-ink-shade);
+  --color-accent-soft: var(--sc-butter);
+  --color-on-accent: #FFFFFF;
+  --color-accent-contrast: #FFFFFF;
+
+  --color-success: #1F7A50;
+  --color-success-soft: #ECFBF2;
+  --color-success-border: #9AD8B6;
+  --color-error: #C83753;
+  --color-error-soft: #FFF0F4;
+  --color-error-border: #F0A9BC;
+  --color-warning: #A35A0B;
+  --color-warning-soft: #FFF5DE;
+  --color-warning-border: #E5C258;
+  --color-info: #146E85;
+  --color-info-soft: #EBF7FF;
+  --color-info-border: #A3D0EE;
+
+  --color-textbook-bg: #FFFDF8;
+  --color-textbook-border: #EFE6D6;
+  --color-textbook-mark: #FFE58F;
+  --color-textbook-mark-line: #E0604A;
+  --color-textbook-mark-strong: #C84B31;
+  --color-textbook-mark-ink: #1F2340;
+  --color-math-ink: #1F2340;
+  --color-math-inline-bg: rgba(31, 35, 64, 0.045);
+  --color-viewer-canvas: #F3ECDD;
+  --color-dot-grid: #DDD2BE;
+  --color-scrim: rgba(31, 35, 64, 0.45);
+  --color-focus: var(--sc-deep);
+
+  --color-ft-pdf-bg: #FFD3DE;
+  --color-ft-pdf-ink: #7F1D3A;
+  --color-ft-ppt-bg: #FFE1D2;
+  --color-ft-ppt-ink: #8A3912;
+  --color-ft-docx-bg: #CDEBFF;
+  --color-ft-docx-ink: #134A6E;
+  --color-ft-img-bg: #C9F2DA;
+  --color-ft-img-ink: #175C3B;
+
+  /* Suncoast Rounded Stationery Geometry */
+  --radius-input: 14px;
+  --radius-chip: 9999px;
+  --radius-btn: 14px;
+  --radius-card: 22px;
+  --radius-modal: 24px;
+  --radius-pill: 9999px;
+
+  /* Suncoast Tactile Zero-Blur Chunky Shadows */
+  --shadow-sm: 0 3px 0 var(--sc-shade);
+  --shadow-card: 0 6px 0 var(--sc-shade);
+  --shadow-md: 0 8px 0 rgba(31, 35, 64, 0.14);
+  --shadow-lg: 0 12px 0 rgba(31, 35, 64, 0.18);
+  --shadow-btn-yellow: 0 4px 0 var(--sc-yellow-shade);
+  --shadow-btn-ink: 0 4px 0 var(--sc-ink-shade);
+  --shadow-btn-neutral: 0 4px 0 var(--sc-btn-shade);
+  --shadow-nav: 0 6px 0 rgba(31, 35, 64, 0.13);
+
+  --container: 1240px;
+  --reading-max: 780px;
+  --banner-height: 76px;
+  --tracking-display: 0.01em;
+}
+
+/* =====================================================================
+ * Theme 4 (data-theme="suncoast-dark"): 海岸黑夜 UI（12:30–13:45 午休自动启用）
+ * ===================================================================== */
+:root[data-theme="suncoast-dark"] {
+  color-scheme: dark;
+
+  --font-display: "ZCOOL KuaiLe", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "苹方", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-serif: "Times New Roman", "Noto Serif SC", STSong, SimSun, "宋体", serif;
+
+  /* Suncoast Coastal Twilight Palette */
+  --sc-ink: #F2F0FC;
+  --sc-ink-soft: #C2C0DC;
+  --sc-ink-muted: #9896BA;
+  --sc-ink-shade: #080914;
+  --sc-sand: #141629;
+  --sc-paper: #232744;
+  --sc-cream: #272C4B;
+  --sc-butter: #36345C;
+  --sc-line: #343A63;
+  --sc-shade: #0B0D1B;
+  --sc-btn-shade: #0D0F20;
+  --sc-deep: #5CC8DF;
+  --sc-deep-soft: rgba(92, 200, 223, 0.16);
+  --sc-hl: #FF8E78;
+
+  --sc-yellow: #FFD84D;
+  --sc-yellow-hover: #FFE170;
+  --sc-yellow-pressed: #E8BC20;
+  --sc-yellow-shade: #B2890C;
+
+  --sc-pastel-yellow: #3B3522;
+  --sc-pastel-yellow-shade: #181409;
+  --sc-pastel-sky: #1E354A;
+  --sc-pastel-sky-shade: #0D1A26;
+  --sc-pastel-mint: #1D3A32;
+  --sc-pastel-mint-shade: #0C1B17;
+  --sc-pastel-pink: #422638;
+  --sc-pastel-pink-shade: #1D0E18;
+  --sc-pastel-lavender: #2E2952;
+  --sc-pastel-lavender-shade: #15122B;
+  --sc-pastel-peach: #422B24;
+  --sc-pastel-peach-shade: #1D120F;
+
+  --color-canvas: var(--sc-sand);
+  --color-surface: #1D2038;
+  --color-surface-paper: var(--sc-paper);
+  --color-surface-2: var(--sc-cream);
+  --color-surface-3: var(--sc-butter);
+  --color-surface-translucent: rgba(29, 32, 56, 0.92);
+  --color-border: var(--sc-line);
+  --color-border-strong: #4A5285;
+  --color-text: var(--sc-ink);
+  --color-text-2: var(--sc-ink-soft);
+  --color-text-3: var(--sc-ink-muted);
+
+  --color-accent: #FFD84D;
+  --color-accent-hover: #FFE170;
+  --color-accent-pressed: #E8BC20;
+  --color-accent-soft: rgba(255, 216, 77, 0.14);
+  --color-on-accent: #1F2340;
+  --color-accent-contrast: #1F2340;
+
+  --color-success: #7CE0AE;
+  --color-success-soft: rgba(124, 224, 174, 0.14);
+  --color-success-border: rgba(124, 224, 174, 0.36);
+  --color-error: #FF8DA8;
+  --color-error-soft: rgba(255, 141, 168, 0.14);
+  --color-error-border: rgba(255, 141, 168, 0.36);
+  --color-warning: #FFD073;
+  --color-warning-soft: rgba(255, 208, 115, 0.14);
+  --color-warning-border: rgba(255, 208, 115, 0.36);
+  --color-info: #7CD5EC;
+  --color-info-soft: rgba(124, 213, 236, 0.14);
+  --color-info-border: rgba(124, 213, 236, 0.34);
+
+  --color-textbook-bg: #232744;
+  --color-textbook-border: #3B4270;
+  --color-textbook-mark: rgba(255, 216, 77, 0.28);
+  --color-textbook-mark-line: #FFD84D;
+  --color-textbook-mark-strong: #FFD84D;
+  --color-textbook-mark-ink: #FFF8E6;
+  --color-math-ink: #F8F6FF;
+  --color-math-inline-bg: rgba(242, 240, 252, 0.08);
+  --color-viewer-canvas: #171A30;
+  --color-dot-grid: #CFC6B4;
+  --color-scrim: rgba(7, 8, 18, 0.72);
+  --color-focus: var(--sc-deep);
+
+  --color-ft-pdf-bg: rgba(255, 141, 168, 0.18);
+  --color-ft-pdf-ink: #FFB3C6;
+  --color-ft-ppt-bg: rgba(255, 176, 133, 0.18);
+  --color-ft-ppt-ink: #FFC7A8;
+  --color-ft-docx-bg: rgba(124, 213, 236, 0.18);
+  --color-ft-docx-ink: #A3E4F5;
+  --color-ft-img-bg: rgba(124, 224, 174, 0.18);
+  --color-ft-img-ink: #A3ECC6;
+
+  --radius-input: 14px;
+  --radius-chip: 9999px;
+  --radius-btn: 14px;
+  --radius-card: 22px;
+  --radius-modal: 24px;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 3px 0 #0B0D1B;
+  --shadow-card: 0 6px 0 #0B0D1B;
+  --shadow-md: 0 8px 0 rgba(5, 6, 14, 0.72);
+  --shadow-lg: 0 12px 0 rgba(5, 6, 14, 0.82);
+  --shadow-btn-yellow: 0 4px 0 #A67E08;
+  --shadow-btn-ink: 0 4px 0 #05060F;
+  --shadow-btn-neutral: 0 4px 0 #0B0D1B;
+  --shadow-nav: 0 6px 0 rgba(5, 6, 14, 0.62);
+
+  --container: 1240px;
+  --reading-max: 780px;
+  --banner-height: 76px;
+  --tracking-display: 0.01em;
 }
