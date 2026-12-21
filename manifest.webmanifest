@@ -1,40 +1,25 @@
 {
-  "id": "/filming-robot-qa-studio/",
-  "name": "具身智能拍片机器人 · 独立验收与答辩刷题工作台",
-  "short_name": "拍片机器人工作台",
-  "description": "具身智能拍片机器人全流程评测、汇报精讲与答辩刷题离线工作台。",
-  "start_url": "/filming-robot-qa-studio/?view=mockbank",
+  "name": "飞触学习 · 具身智能拍片机器人个人总括工作台",
+  "short_name": "飞触学习",
+  "description": "飞触科技 309 方向二具身智能拍片机器人个人学习与研发总括站：矢量思维导图、课程学习计划、公式协议专题、速背打卡、学长追问精讲、循环刷题、加密本地资料检索与工程实战台。",
+  "start_url": "/filming-robot-qa-studio/",
   "scope": "/filming-robot-qa-studio/",
   "display": "standalone",
-  "orientation": "any",
   "background_color": "#FFF6E6",
-  "theme_color": "#FFF6E6",
+  "theme_color": "#14829A",
   "lang": "zh-CN",
-  "categories": ["education", "books", "productivity"],
   "icons": [
     {
       "src": "/filming-robot-qa-studio/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/filming-robot-qa-studio/icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     },
     {
       "src": "/filming-robot-qa-studio/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/filming-robot-qa-studio/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }
