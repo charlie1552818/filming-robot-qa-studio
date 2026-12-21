@@ -1,0 +1,473 @@
+/* =====================================================================
+ * SuncoastMath UI Theme Layer — Scoped to :root[data-theme^="suncoast"]
+ * Covers all 9 views (including ?view=mockbank) in both suncoast & suncoast-dark
+ * ===================================================================== */
+
+:root[data-theme^='suncoast'] h1,
+:root[data-theme^='suncoast'] h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+/* 1. Floating Rounded Pill Topbar */
+:root[data-theme^='suncoast'] .topbar {
+  height: auto;
+  padding: 12px var(--gutter) 4px;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+:root[data-theme^='suncoast'] .topbar__inner {
+  max-width: 1320px;
+  min-height: 60px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 24px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface-translucent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-nav);
+}
+
+:root[data-theme^='suncoast'] .topbar--scrolled .topbar__inner {
+  border-color: var(--color-border-strong);
+  box-shadow: 0 7px 0 rgba(31, 35, 64, 0.16);
+}
+
+:root[data-theme^='suncoast'] .brand__mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: var(--sc-deep);
+  color: #ffffff;
+  box-shadow: 0 3px 0 rgba(12, 92, 110, 0.45);
+}
+
+:root[data-theme^='suncoast'] .brand__name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 400;
+}
+
+:root[data-theme^='suncoast'] .primary-tab {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 13px;
+  font-weight: 700;
+  color: var(--color-text-2);
+}
+
+:root[data-theme^='suncoast'] .primary-tab:hover {
+  background: var(--sc-butter);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .primary-tab[aria-selected='true'] {
+  background: var(--sc-yellow);
+  color: #1f2340;
+  box-shadow: 0 3px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .primary-tab[aria-selected='true']::after {
+  display: none;
+}
+
+:root[data-theme^='suncoast'] .topbar-search-btn,
+:root[data-theme^='suncoast'] .progress-widget,
+:root[data-theme^='suncoast'] .theme-cycle-btn,
+:root[data-theme^='suncoast'] .status-pill {
+  height: 36px;
+  border-radius: 13px;
+  border: 2px solid var(--color-border);
+  background: var(--sc-cream);
+  color: var(--color-text);
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .theme-cycle-btn {
+  background: var(--sc-deep-soft);
+  border-color: color-mix(in srgb, var(--sc-deep) 40%, var(--color-border));
+  color: #0e6478;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--sc-deep) 28%, transparent);
+}
+
+/* 2. Buttons */
+:root[data-theme^='suncoast'] .btn,
+:root[data-theme^='suncoast'] .icon-btn {
+  border-radius: var(--radius-btn);
+  font-weight: 700;
+}
+
+:root[data-theme^='suncoast'] .btn--primary {
+  background: var(--sc-yellow);
+  color: #1f2340;
+  border: 0;
+  box-shadow: var(--shadow-btn-yellow);
+}
+
+:root[data-theme^='suncoast'] .btn--primary:hover:not(:disabled) {
+  background: var(--sc-yellow-hover);
+  color: #1f2340;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .btn--secondary {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  color: var(--color-text);
+  box-shadow: var(--shadow-btn-neutral);
+}
+
+:root[data-theme^='suncoast'] .btn--accent-outline {
+  background: var(--sc-deep-soft);
+  border: 2px solid color-mix(in srgb, var(--sc-deep) 40%, transparent);
+  color: var(--sc-deep);
+}
+
+:root[data-theme^='suncoast'] .icon-btn {
+  border-radius: 12px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 3px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .icon-btn--active {
+  background: var(--sc-yellow);
+  border-color: var(--sc-yellow-shade);
+  color: #1f2340;
+  box-shadow: 0 3px 0 var(--sc-yellow-shade);
+}
+
+/* 3. Cards, QA Views, Quiz Cards & Answer Sheet */
+:root[data-theme^='suncoast'] .card,
+:root[data-theme^='suncoast'] .surface-card,
+:root[data-theme^='suncoast'] .role-card,
+:root[data-theme^='suncoast'] .sheet-card,
+:root[data-theme^='suncoast'] .kpi-card,
+:root[data-theme^='suncoast'] .mock-kpi-card,
+:root[data-theme^='suncoast'] .exam-timer-bar,
+:root[data-theme^='suncoast'] .ppt-decoder-card,
+:root[data-theme^='suncoast'] .ppt-glossary-card {
+  border-radius: var(--radius-card);
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+:root[data-theme^='suncoast'] .mock-kpi-card:nth-child(1) {
+  background: var(--sc-pastel-sky);
+  border-color: var(--sc-pastel-sky-shade);
+  box-shadow: 0 6px 0 var(--sc-pastel-sky-shade);
+}
+:root[data-theme^='suncoast'] .mock-kpi-card:nth-child(2) {
+  background: var(--sc-pastel-yellow);
+  border-color: var(--sc-pastel-yellow-shade);
+  box-shadow: 0 6px 0 var(--sc-pastel-yellow-shade);
+}
+:root[data-theme^='suncoast'] .mock-kpi-card:nth-child(3) {
+  background: var(--sc-pastel-mint);
+  border-color: var(--sc-pastel-mint-shade);
+  box-shadow: 0 6px 0 var(--sc-pastel-mint-shade);
+}
+:root[data-theme^='suncoast'] .mock-kpi-card:nth-child(4) {
+  background: var(--sc-pastel-pink);
+  border-color: var(--sc-pastel-pink-shade);
+  box-shadow: 0 6px 0 var(--sc-pastel-pink-shade);
+}
+:root[data-theme^='suncoast'] .mock-kpi-card:nth-child(5) {
+  background: var(--sc-pastel-lavender);
+  border-color: var(--sc-pastel-lavender-shade);
+  box-shadow: 0 6px 0 var(--sc-pastel-lavender-shade);
+}
+
+:root[data-theme^='suncoast'] .mock-kpi-card__val {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+:root[data-theme^='suncoast'] .role-card--question {
+  background: var(--color-surface-paper);
+  border-color: var(--color-border-strong);
+}
+
+:root[data-theme^='suncoast'] .role-card--answer {
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
+  box-shadow: 0 6px 0 var(--sc-pastel-mint-shade);
+}
+
+:root[data-theme^='suncoast'] .role-card--textbook {
+  background: var(--color-textbook-bg);
+  border-color: var(--color-textbook-border);
+}
+
+:root[data-theme^='suncoast'] .badge {
+  border-radius: 9999px;
+  font-weight: 700;
+}
+
+:root[data-theme^='suncoast'] .badge--ink {
+  background: #1f2340;
+  border-color: #1f2340;
+  color: #ffffff;
+}
+
+:root[data-theme^='suncoast'] .chip {
+  border-radius: 9999px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .chip--active {
+  background: var(--sc-yellow);
+  border-color: var(--sc-yellow-shade);
+  color: #1f2340;
+  box-shadow: 0 3px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .segmented {
+  padding: 4px;
+  border-radius: 16px;
+  border: 2px solid var(--color-border);
+  background: var(--sc-cream);
+  gap: 3px;
+}
+
+:root[data-theme^='suncoast'] .segmented__btn {
+  border-radius: 11px;
+  font-weight: 700;
+}
+
+:root[data-theme^='suncoast'] .segmented__btn[aria-pressed='true'] {
+  background: var(--sc-yellow);
+  color: #1f2340;
+  box-shadow: 0 2px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .subtabs-bar {
+  border-bottom: 2px dashed var(--color-border);
+}
+
+:root[data-theme^='suncoast'] .underline-tab[aria-selected='true'] {
+  color: var(--sc-deep);
+}
+
+:root[data-theme^='suncoast'] .underline-tab[aria-selected='true']::after {
+  height: 3.5px;
+  bottom: -2px;
+  border-radius: 9999px;
+  background: var(--sc-deep);
+}
+
+:root[data-theme^='suncoast'] .underline-tab__count {
+  border-radius: 9999px;
+  background: var(--sc-cream);
+  border: 1.5px solid var(--color-border);
+  font-weight: 700;
+}
+
+:root[data-theme^='suncoast'] .underline-tab[aria-selected='true'] .underline-tab__count {
+  background: var(--sc-yellow);
+  border-color: var(--sc-yellow-shade);
+  color: #1f2340;
+}
+
+:root[data-theme^='suncoast'] .option-card {
+  border-radius: 16px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 4px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .option-card:hover:not(:disabled) {
+  border-color: var(--sc-yellow-shade);
+  background: var(--sc-cream);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .option-card__bubble {
+  border-radius: 10px;
+  border: 2px solid var(--color-border-strong);
+  background: var(--sc-cream);
+}
+
+:root[data-theme^='suncoast'] .option-card--selected {
+  border-color: #1f2340;
+  background: var(--sc-butter);
+  box-shadow: 0 4px 0 var(--sc-yellow-shade);
+}
+
+:root[data-theme^='suncoast'] .option-card--selected .option-card__bubble {
+  background: #1f2340;
+  border-color: #1f2340;
+  color: #ffd84d;
+}
+
+:root[data-theme^='suncoast'] .option-card--correct {
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+  box-shadow: 0 4px 0 var(--sc-pastel-mint-shade);
+}
+
+:root[data-theme^='suncoast'] .option-card--wrong {
+  border-color: var(--color-error);
+  background: var(--color-error-soft);
+  box-shadow: 0 4px 0 var(--sc-pastel-pink-shade);
+}
+
+:root[data-theme^='suncoast'] .sheet-cell {
+  border-radius: 11px;
+  border: 2px solid var(--color-border);
+  background: var(--sc-cream);
+  font-weight: 700;
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--active {
+  border-color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 3px var(--sc-butter);
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--ok {
+  background: var(--sc-pastel-mint);
+  border-color: var(--sc-pastel-mint-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--wrong {
+  background: var(--sc-pastel-pink);
+  border-color: var(--sc-pastel-pink-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--fuzzy {
+  background: var(--sc-pastel-yellow);
+  border-color: var(--sc-pastel-yellow-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .sheet-cell--picked {
+  background: var(--sc-pastel-sky);
+  border-color: var(--sc-pastel-sky-shade);
+  color: var(--color-text);
+}
+
+:root[data-theme^='suncoast'] .combobox__trigger,
+:root[data-theme^='suncoast'] .select-input,
+:root[data-theme^='suncoast'] .textarea,
+:root[data-theme^='suncoast'] .search-input {
+  border-radius: 14px;
+  border: 2px solid var(--color-border);
+  background: var(--sc-cream);
+}
+
+:root[data-theme^='suncoast'] .combobox__panel,
+:root[data-theme^='suncoast'] .quick-modal,
+:root[data-theme^='suncoast'] .shortcuts-modal,
+:root[data-theme^='suncoast'] .tip-popover,
+:root[data-theme^='suncoast'] .ppt-lightbox__inner {
+  border-radius: var(--radius-modal);
+  border: 2px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+}
+
+:root[data-theme^='suncoast'] .switch {
+  border-radius: 9999px;
+  background: var(--color-border-strong);
+}
+
+:root[data-theme^='suncoast'] .switch--on {
+  background: var(--sc-deep);
+}
+
+:root[data-theme^='suncoast'] .switch__thumb {
+  border-radius: 9999px;
+}
+
+:root[data-theme^='suncoast'] .toast-notice,
+:root[data-theme^='suncoast'] .toast {
+  border-radius: 16px;
+  background: #1f2340;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 5px 0 #0b0c1c;
+}
+
+:root[data-theme^='suncoast'] .sw-update-toast {
+  border-radius: 18px;
+  border: 2px solid var(--color-border-strong);
+  box-shadow: 0 6px 0 var(--sc-shade);
+}
+
+:root[data-theme^='suncoast'] .mobile-bottom-nav,
+:root[data-theme^='suncoast'] .mobile-quiz-bar {
+  border-top: 2px solid var(--color-border);
+  background: var(--color-surface-translucent);
+}
+
+:root[data-theme^='suncoast'] .mobile-bottom-nav button[aria-selected='true'] {
+  color: var(--sc-deep);
+  font-weight: 700;
+}
+
+:root[data-theme^='suncoast'] .sheet-panel {
+  border-radius: 22px 22px 0 0;
+  border: 2px solid var(--color-border);
+}
+
+/* 4. Coastal Twilight Dark Overrides */
+:root[data-theme='suncoast-dark'] .topbar--scrolled .topbar__inner {
+  box-shadow: 0 7px 0 rgba(5, 6, 14, 0.78);
+}
+
+:root[data-theme='suncoast-dark'] .brand__mark {
+  background: #14829a;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #0a4654;
+}
+
+:root[data-theme='suncoast-dark'] .theme-cycle-btn {
+  background: rgba(92, 200, 223, 0.16);
+  border-color: rgba(92, 200, 223, 0.42);
+  color: #7cd5ec;
+  box-shadow: 0 3px 0 rgba(5, 6, 14, 0.6);
+}
+
+:root[data-theme='suncoast-dark'] .badge--ink {
+  background: #ffd84d;
+  border-color: #ffd84d;
+  color: #141629;
+}
+
+:root[data-theme='suncoast-dark'] .toast-notice,
+:root[data-theme='suncoast-dark'] .toast {
+  background: #ffd84d;
+  color: #141629;
+  box-shadow: 0 5px 0 #b88f0c;
+}
+
+:root[data-theme='suncoast-dark'] .option-card--selected {
+  border-color: var(--sc-yellow);
+  background: var(--sc-butter);
+}
+
+:root[data-theme='suncoast-dark'] .option-card--selected .option-card__bubble {
+  background: var(--sc-yellow);
+  border-color: var(--sc-yellow);
+  color: #141629;
+}
+
+:root[data-theme='suncoast-dark'] .sheet-cell--active {
+  border-color: var(--sc-yellow);
+  box-shadow: 0 0 0 3px rgba(255, 216, 77, 0.24);
+}

@@ -1,5 +1,6 @@
 export type WorkspaceView =
   | 'overview'
+  | 'mockbank'
   | 'slides'
   | 'spec'
   | 'evaluator'
@@ -77,7 +78,7 @@ export interface MicrosoftForksBundle {
   compiled_scenarios: CompiledPlannerScenario[];
 }
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'suncoast' | 'suncoast-dark' | 'light' | 'dark';
 
 export interface TrajectoryPoint {
   t: number;
