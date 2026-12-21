@@ -216,6 +216,9 @@ async function main() {
     keyBuf,
     Buffer.from(JSON.stringify({ ok: true, app: 'feichu-study-studio', v: 2 }), 'utf8'),
   );
+  const chatCount = Array.isArray(studyObj?.materialsManifest?.files)
+    ? studyObj.materialsManifest.files.filter((f) => f.category === '本地聊天记录').length
+    : 6;
   const header = {
     version: 2,
     kdf: 'PBKDF2-SHA256',
@@ -224,7 +227,7 @@ async function main() {
     checkB64: checkToken.toString('base64'),
     builtAt: new Date().toISOString(),
     docCount: fileCount,
-    chatCount: 5,
+    chatCount,
   };
   fs.writeFileSync(path.join(VAULT_DIR, 'header.json'), JSON.stringify(header, null, 2), 'utf8');
 

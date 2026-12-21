@@ -2,9 +2,9 @@
   "version": 2,
   "kdf": "PBKDF2-SHA256",
   "iterations": 210000,
-  "saltB64": "b+ZKWxLw1bnDbSGPs7RZpA==",
-  "checkB64": "tNH3kpTB+AJJ+9XD4tjlNBpQcQnuL8HMkeOP1SYQIKPHN6dOLJtYxglhT5qCTiI7yMeYprXuEk6KNbS1YDk2uk+zlTkUts2XCw==",
-  "builtAt": "2026-12-21T04:16:56.483Z",
-  "docCount": 19,
-  "chatCount": 5
+  "saltB64": "ceGpPBKZti3OkOawvh/w0A==",
+  "checkB64": "nHZHl6ucKLZi3F+W2t2Zz86krpkW9KIlwpQNXis2Tu8jMs4ZYkdR0NBHwE6+X8pQrWH3fw3AjS8wx9LCWTQKIcv1aAv6zht78w==",
+  "builtAt": "2026-12-21T15:04:57.059Z",
+  "docCount": 23,
+  "chatCount": 6
 }

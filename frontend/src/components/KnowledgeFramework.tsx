@@ -303,7 +303,7 @@ export function KnowledgeFramework({
             </button>
             {showCollectionDetails && (
               <p className="hero-panel__details">
-                完整收录并全文索引：5 份本地群聊与私聊记录、团队考核要求、四周专项任务书、学长 35 页专项评审与 2026 顶会 100 篇、丁宁论文与具身智能技术路线 PDF、ESP32 MicroPython 环境 PDF、3D 打印机械臂快速上手 PPTX、第一周 10 页汇报 PPTX、深蓝学院 15 门与粤嵌 27 门逐节课程目录、广工图书馆实查可借纸书索书号与电子书入口，以及 10 类故障注入与端侧多模型真机跑分台。
+                完整收录并全文索引：6 份本地群聊与私聊记录、12/21 新发系统架构图、第 1 份技术与功能设计文档真人手写事实清单、35 页 40 篇 2026 顶会论文研读报告 PDF、团队考核要求、四周专项任务书、学长 35 页专项评审与 100 篇顶会清单、丁宁论文技术路线 PDF、ESP32 MicroPython 环境 PDF、3D 打印机械臂快速上手 PPTX、第一周 10 页汇报 PPTX、深蓝学院 15 门与粤嵌 27 门逐节课程目录、广工图书馆实查可借纸书索书号与电子书入口，以及 10 类故障注入与端侧多模型真机跑分台。
               </p>
             )}
           </div>
@@ -672,6 +672,38 @@ export function KnowledgeFramework({
           <button type="button" className="btn btn--secondary btn--sm" onClick={() => onOpenPptRef('week1-report.pptx', 1)}>
             <Presentation size={14} aria-hidden="true" />
             <span>第 1 周汇报 PPT 文字索引</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() =>
+              onOpenPdf({
+                kind: 'pdf',
+                pdfUrl: 'vault/files/week2-40papers-report.pdf.enc',
+                title: '第二周个人任务与 40 篇顶会论文研读报告（35 页）',
+                subtitle: '含 44 张原文高亮截图与 8 组讨论方案原件 PDF',
+                pageNum: 1,
+                totalPages: 35,
+                downloadUrl: 'vault/files/week2-40papers-report.pdf.enc',
+                downloadName: '方向二_第二周个人任务与40篇顶会论文研读报告.pdf',
+                docKey: 'week2-40papers-report',
+              })
+            }
+          >
+            <FileText size={14} aria-hidden="true" />
+            <span>40 篇论文研读报告 PDF</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => {
+              const doc = manifest?.files.find((f) => f.id.includes('handwritten-tech-func-doc'));
+              if (doc) onJumpToReaderDoc(doc.fileName, false);
+              else onOpenCramView('playbooks');
+            }}
+          >
+            <ClipboardCheck size={14} aria-hidden="true" />
+            <span>手写设计文档事实清单</span>
           </button>
           <button type="button" className="btn btn--ghost btn--sm" onClick={onJumpToMaterials}>
             <FileArchive size={14} aria-hidden="true" />
