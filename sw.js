@@ -1,4 +1,4 @@
-const CACHE_NAME = 'feichu-study-studio-v1';
+const CACHE_NAME = 'feichu-study-studio-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME));
