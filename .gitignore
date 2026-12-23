@@ -28,5 +28,6 @@ frontend/scripts/.cache/
 frontend/scripts/feichu_content_part1.py
 frontend/scripts/feichu_content_part2.py
 frontend/scripts/build_feichu_vault.py
+frontend/scripts/parse_course_catalog.py
 local_private_sources/
 

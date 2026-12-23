@@ -82,6 +82,10 @@ import { RichExamContent, RichInline } from './RichExamContent';
 import { DiagramRenderer } from './InteractiveDiagrams';
 import { AnswerTextbookFolioSection, buildLedgerAnchorMap } from './TextbookFolioCard';
 import {
+  QuestionScreenshotButton,
+  type QuestionScreenshotPayload,
+} from './QuestionScreenshotButton';
+import {
   EmptyState,
   MobileSheet,
   PaperCombobox,
@@ -3275,6 +3279,44 @@ export function MockExamBank({
                       )}
                     </div>
                     <div className="btn-group">
+                      <QuestionScreenshotButton
+                        getPayload={(): QuestionScreenshotPayload => {
+                          const isMulti = (currentQ.answerKeys?.length ?? 0) > 1;
+                          const sel = isReinforceSlot
+                            ? retryLocal?.selected ?? []
+                            : isFreshRedoSlot && Boolean(practiceState.submittedKeys[currentQ.dedupeKey])
+                              ? []
+                              : practiceState.selectedOptions[currentQ.dedupeKey] ?? [];
+                          const noteText = isReinforceSlot
+                            ? retryLocal?.note ?? ''
+                            : practiceState.selfNotes[currentQ.dedupeKey] ?? '';
+                          const entries = currentShuffled
+                            ? currentShuffled.entries
+                            : currentQ.options.map((opt) => ({
+                                item: opt,
+                                originalKey: opt.key,
+                                displayKey: opt.key,
+                              }));
+                          const selectedDisplayKeys = sel
+                            .map((k) => currentShuffled?.origToDisplay[k] ?? k)
+                            .sort();
+                          return {
+                            id: currentQ.id,
+                            typeLabel: isMulti ? '多选题' : currentQ.type,
+                            sourceLabel: currentQ.sourceLabel,
+                            stemMarkdown: currentQ.stemMarkdown,
+                            options: entries.map(({ item: opt, originalKey, displayKey }) => ({
+                              displayKey,
+                              text: opt.text,
+                              selected: sel.includes(originalKey),
+                            })),
+                            selectedDisplayKeys,
+                            userAnswerText: noteText,
+                          };
+                        }}
+                        label="截图复制题目"
+                        onStatus={showToast}
+                      />
                       <button
                         type="button"
                         className={
@@ -4128,6 +4170,28 @@ export function MockExamBank({
                       )}
                     </div>
                     <div className="btn-group">
+                      <QuestionScreenshotButton
+                        getPayload={(): QuestionScreenshotPayload => {
+                          const sel = practiceState.selectedOptions[q.dedupeKey] ?? [];
+                          const noteText = practiceState.selfNotes[q.dedupeKey] ?? '';
+                          const isMulti = (q.answerKeys?.length ?? 0) > 1;
+                          return {
+                            id: q.id,
+                            typeLabel: isMulti ? '多选题' : q.type,
+                            sourceLabel: q.sourceLabel,
+                            stemMarkdown: q.stemMarkdown,
+                            options: q.options.map((o) => ({
+                              displayKey: o.key,
+                              text: o.text,
+                              selected: sel.includes(o.key),
+                            })),
+                            selectedDisplayKeys: [...sel].sort(),
+                            userAnswerText: noteText,
+                          };
+                        }}
+                        label="截图复制题目"
+                        onStatus={showToast}
+                      />
                       {q.relatedProblemId && (
                         <button
                           type="button"

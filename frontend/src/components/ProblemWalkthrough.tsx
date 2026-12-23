@@ -31,7 +31,11 @@ import {
   getSessionShuffleSalt,
   remapShuffledAnswerMarkdown,
 } from '../utils/optionShuffle';
-import { EmptyState, MobileSheet, ScrollStrip } from './UiPrimitives';
+import { EmptyState, MobileSheet, ScrollStrip, ToastNotice } from './UiPrimitives';
+import {
+  QuestionScreenshotButton,
+  type QuestionScreenshotPayload,
+} from './QuestionScreenshotButton';
 
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
 const RATING_LABELS: Record<SelfRating, string> = {
@@ -118,7 +122,66 @@ export function ProblemWalkthrough({
   const [sessionSalt] = useState<number>(() => getSessionShuffleSalt());
   const [retryNonceMap, setRetryNonceMap] = useState<Record<string, number>>({});
   const [copiedWhich, setCopiedWhich] = useState<string | null>(null);
+  const [shotToast, setShotToast] = useState<string | null>(null);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
+
+  const flashShotToast = (msg: string) => {
+    setShotToast(msg);
+    window.setTimeout(() => setShotToast(null), 2400);
+  };
+
+  const buildWalkthroughSnapshot = (prob: Problem): QuestionScreenshotPayload => {
+    const isMcq = prob.type === 'mcq' && Boolean(prob.options?.length);
+    const pickedOrig = userState.problemMcqPicks[prob.id] ?? '';
+    const draft = userState.problemDrafts[prob.id] ?? '';
+
+    if (isMcq && prob.options) {
+      if (studyMode === 'practice' && practiceShuffled) {
+        const pickedDisplay = pickedOrig
+          ? practiceShuffled.origToDisplay[pickedOrig] ?? pickedOrig
+          : '';
+        return {
+          id: prob.id,
+          typeLabel: prob.typeLabel,
+          sourceLabel: prob.sourceBadge,
+          title: prob.title,
+          stemMarkdown: prob.stem,
+          options: practiceShuffled.entries.map(({ item, originalKey, displayKey }) => ({
+            displayKey,
+            text: item.optionText,
+            selected: pickedOrig === originalKey,
+          })),
+          selectedDisplayKeys: pickedDisplay ? [pickedDisplay] : [],
+          userAnswerText: draft,
+        };
+      }
+      return {
+        id: prob.id,
+        typeLabel: prob.typeLabel,
+        sourceLabel: prob.sourceBadge,
+        title: prob.title,
+        stemMarkdown: prob.stem,
+        options: prob.options.map((opt) => ({
+          displayKey: opt.label,
+          text: opt.optionText,
+          selected: pickedOrig === opt.label,
+        })),
+        selectedDisplayKeys: pickedOrig ? [pickedOrig] : [],
+        userAnswerText: draft,
+      };
+    }
+
+    return {
+      id: prob.id,
+      typeLabel: prob.typeLabel,
+      sourceLabel: prob.sourceBadge,
+      title: prob.title,
+      stemMarkdown: prob.stem,
+      options: [],
+      selectedDisplayKeys: [],
+      userAnswerText: draft,
+    };
+  };
 
   // Step-by-step walkthrough player state (guided mode)
   const [activeStepIdx, setActiveStepIdx] = useState<number>(0);
@@ -542,16 +605,23 @@ export function ProblemWalkthrough({
               <section className="role-card role-card--question" aria-label="真题原题题面">
                 <div className="role-card__meta">
                   <span className="badge badge--ink">原题</span>
-                  <button
-                    type="button"
-                    className="btn btn--ghost btn--xs"
-                    onClick={() =>
-                      handleCopyBlock('stem', `${activeProblem.title}\n\n${activeProblem.stem}`)
-                    }
-                  >
-                    {copiedWhich === 'stem' ? <Check size={13} /> : <Copy size={13} />}
-                    <span>{copiedWhich === 'stem' ? '已复制题面' : '复制题面'}</span>
-                  </button>
+                  <div className="btn-group">
+                    <QuestionScreenshotButton
+                      getPayload={() => buildWalkthroughSnapshot(activeProblem)}
+                      label="截图复制题目"
+                      onStatus={flashShotToast}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--xs"
+                      onClick={() =>
+                        handleCopyBlock('stem', `${activeProblem.title}\n\n${activeProblem.stem}`)
+                      }
+                    >
+                      {copiedWhich === 'stem' ? <Check size={13} /> : <Copy size={13} />}
+                      <span>{copiedWhich === 'stem' ? '已复制题面' : '复制题面'}</span>
+                    </button>
+                  </div>
                 </div>
 
                 <RichExamContent markdown={activeProblem.stem} />
@@ -1125,6 +1195,8 @@ export function ProblemWalkthrough({
       >
         {renderSidebarBody(() => setMobileRailOpen(false))}
       </MobileSheet>
+
+      {shotToast && <ToastNotice message={shotToast} />}
     </div>
   );
 }

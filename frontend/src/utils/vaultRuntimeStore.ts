@@ -226,6 +226,71 @@ export interface PptPdfMapEntry {
   downloadVaultPath?: string;
 }
 
+export type CourseTrackId = 'vision' | 'control' | 'testing' | 'dl_training';
+
+export interface CourseLesson {
+  id: string;
+  title: string;
+  section: string;
+  kind: string;
+  duration: string;
+  tracks: CourseTrackId[];
+  recommended?: boolean;
+}
+
+export interface CourseChapter {
+  id: string;
+  title: string;
+  tracks: CourseTrackId[];
+  recommendedCount?: number;
+  lessons: CourseLesson[];
+}
+
+export interface CourseItem {
+  id: string;
+  num: number;
+  platform: 'shenlan' | 'yueqian';
+  platformLabel: string;
+  title: string;
+  url: string;
+  courseCode: string;
+  stage: 'stage1' | 'stage2' | 'stage3' | 'stage4' | 'foundation' | string;
+  stageLabel: string;
+  summary: string;
+  tracks: CourseTrackId[];
+  primaryTrack: CourseTrackId;
+  chapterCount: number;
+  lessonCount: number;
+  recommendedCount?: number;
+  chapters: CourseChapter[];
+}
+
+export interface CourseTrackMeta {
+  id: CourseTrackId;
+  title: string;
+  shortLabel: string;
+  tagline: string;
+  assessmentFocus: string;
+  feichuLink: string;
+  gdutSupplements: Array<{ book: string; callNo: string; channel: string }>;
+  courseCount: number;
+  lessonCount: number;
+}
+
+export interface CourseCatalog {
+  summary: {
+    totalCourses: number;
+    shenlanCourses: number;
+    yueqianCourses: number;
+    totalChapters: number;
+    totalLessons: number;
+    trackCounts: Record<string, number>;
+    trackLessonCounts: Record<string, number>;
+  };
+  tracks: CourseTrackMeta[];
+  courses: CourseItem[];
+}
+
 export interface DecryptedStudyBundle {
   studyIndex: StudyIndex;
   studyData: StudyData;
@@ -243,6 +308,7 @@ export interface DecryptedStudyBundle {
   mockExamDataset: MockExamDataset;
   materialsManifest: MaterialsManifest;
   pptPdfMap: Record<string, PptPdfMapEntry>;
+  courseCatalog?: CourseCatalog;
 }
 
 export interface DecryptedQaBundle {

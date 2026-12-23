@@ -31,6 +31,7 @@ import { downloadTextFile } from '../utils/quizBankTools';
 import { expandSearchQuery, scoreSmartText } from '../utils/smartSearch';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { EmptyState, ScrollStrip, ToastNotice, UsageTipPopover } from './UiPrimitives';
+import { CourseCatalogHub } from './CourseCatalogHub';
 
 const CHAPTER_OPTIONS: Array<{ id: string; label: string }> = [
   { id: 'all', label: '全部模块' },
@@ -110,10 +111,16 @@ export function ExamCramVault({
   const ALL_CRAM_ITEMS = bundle?.cramItems ?? [];
   const CRAM_CATEGORY_META = bundle?.cramCategoryMeta ?? [];
 
+  const [vaultMode, setVaultMode] = useState<'catalog' | 'cram'>(() =>
+    initialCategory !== 'all' ? 'cram' : 'catalog',
+  );
   const [activeCategory, setActiveCategory] = useState<'all' | CramCategoryId>(initialCategory);
 
   useEffect(() => {
     setActiveCategory(initialCategory);
+    if (initialCategory !== 'all') {
+      setVaultMode('cram');
+    }
   }, [initialCategory]);
   const [chapterFilter, setChapterFilter] = useState<string>('all');
   const [onlyTierS, setOnlyTierS] = useState<boolean>(false);
@@ -270,6 +277,40 @@ export function ExamCramVault({
         </p>
       </header>
 
+      {/* Top Mode Switcher: 42-Course 4-Track Catalog vs Cram Cards */}
+      <div className="cram-mode-switch no-print" role="tablist" aria-label="课程专题与速查切换">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={vaultMode === 'catalog'}
+          className={vaultMode === 'catalog' ? 'cram-mode-btn cram-mode-btn--active' : 'cram-mode-btn'}
+          onClick={() => setVaultMode('catalog')}
+        >
+          <BookOpen size={16} aria-hidden="true" />
+          <span>四大专题与 42 门课逐节总览（可导出）</span>
+          {bundle?.courseCatalog && (
+            <span className="badge num">
+              {bundle.courseCatalog.summary.totalCourses} 门 · {bundle.courseCatalog.summary.totalLessons} 节
+            </span>
+          )}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={vaultMode === 'cram'}
+          className={vaultMode === 'cram' ? 'cram-mode-btn cram-mode-btn--active' : 'cram-mode-btn'}
+          onClick={() => setVaultMode('cram')}
+        >
+          <Flame size={16} aria-hidden="true" />
+          <span>速查打卡与代码模板</span>
+          <span className="badge num">{ALL_CRAM_ITEMS.length} 条</span>
+        </button>
+      </div>
+
+      {vaultMode === 'catalog' ? (
+        <CourseCatalogHub />
+      ) : (
+      <>
       {/* Page Header */}
       <header className="page-header no-print" aria-label="速查清单页眉">
         <div className="page-header__main">
@@ -770,6 +811,8 @@ export function ExamCramVault({
             </section>
           ))}
         </div>
+      )}
+      </>
       )}
     </div>
   );
